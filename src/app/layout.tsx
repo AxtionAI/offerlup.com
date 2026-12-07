@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "OfferLup — Sell Your House Fast for Top Dollar",
+  title: "OfferLup | Real Estate Marketplace",
   description:
     "The wholesale marketplace where vetted investors compete for your house, so you get top dollar without lifting a finger.",
 };

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "OfferLup — Real Estate Marketplace",
+    name: "OfferLup | Real Estate Marketplace",
     short_name: "OfferLup",
     start_url: "/",
     display: "standalone",
