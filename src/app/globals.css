@@ -12,19 +12,34 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
-  /* Forest green + sage, from the Offerlup brand reference. brand-600 is the
-     dominant dark forest green (buttons, logo, headings); brand-300 is the
-     lighter sage accent. */
-  --color-brand-50: #eef4ee;
-  --color-brand-100: #dce9dc;
-  --color-brand-200: #b9d4ba;
-  --color-brand-300: #8cae8a;
-  --color-brand-400: #5e8f67;
-  --color-brand-500: #35604a;
-  --color-brand-600: #1b3a2e;
-  --color-brand-700: #152f25;
-  --color-brand-800: #11261d;
-  --color-brand-900: #0d1d16;
+  /* Bright orange, matched to the logo's "Buys"-style accent color — this is
+     the dominant action color (buttons, CTA, logo accent, headings). Kept
+     high-lightness/high-saturation all the way down the ramp so even the
+     darker shades stay a vivid bright orange instead of drifting toward a
+     burnt/rust brown, and clearly in orange hue so it never reads as red. */
+  --color-brand-50: #fff8f0;
+  --color-brand-100: #ffebd1;
+  --color-brand-200: #ffd4a3;
+  --color-brand-300: #ffb565;
+  --color-brand-400: #ff9433;
+  --color-brand-500: #ff7a0f;
+  --color-brand-600: #fa6400;
+  --color-brand-700: #e05600;
+  --color-brand-800: #c24900;
+  --color-brand-900: #9c3c00;
+
+  /* Royal navy, matched to the logo's "Alex"-style primary color — used as a
+     secondary accent alongside brand-* (logo badge, select headings). */
+  --color-navy-50: #eff6ff;
+  --color-navy-100: #dbeafe;
+  --color-navy-200: #bfdbfe;
+  --color-navy-300: #93c5fd;
+  --color-navy-400: #60a5fa;
+  --color-navy-500: #3b82f6;
+  --color-navy-600: #1e40af;
+  --color-navy-700: #1e3a8a;
+  --color-navy-800: #17316e;
+  --color-navy-900: #0f2252;
 
   /* Warm cream, used for page backgrounds alongside the forest green/sage. */
   --color-cream-50: #fbf8f1;

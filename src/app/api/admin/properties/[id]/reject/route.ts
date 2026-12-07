@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
+import { createNotification, dispatchExternalChannels, type NotifyInput } from "@/lib/notify";
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -13,14 +14,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     data: { status: "REJECTED", rejectionReason: body.reason ?? "Doesn't meet current buy criteria." },
   });
 
-  await prisma.notification.create({
-    data: {
-      userId: property.sellerId,
-      title: "Update on your submission",
-      body: `We're not able to make an offer on ${property.addressLine1} right now: ${property.rejectionReason}`,
-      link: `/seller/properties/${property.id}`,
-    },
-  });
+  const notifyInput: NotifyInput = {
+    userId: property.sellerId,
+    category: "STAGE_UPDATE",
+    title: "Update on your submission",
+    body: `We're not able to make an offer on ${property.addressLine1} right now: ${property.rejectionReason}`,
+    link: `/seller/properties/${property.id}`,
+    whatsapp: { template: "offerlup_stage_update", params: [property.addressLine1, "not moving forward"] },
+  };
+  await createNotification(prisma, notifyInput);
+  after(() => dispatchExternalChannels(notifyInput));
 
   return NextResponse.json({ property });
 }

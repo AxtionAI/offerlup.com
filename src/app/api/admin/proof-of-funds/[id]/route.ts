@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
+import { createNotification, dispatchExternalChannels, type NotifyInput } from "@/lib/notify";
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -16,17 +17,18 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     data: { status, reviewerNote: body.reviewerNote },
   });
 
-  await prisma.notification.create({
-    data: {
-      userId: doc.investorId,
-      title: status === "VERIFIED" ? "Proof of Funds verified" : "Proof of Funds needs attention",
-      body:
-        status === "VERIFIED"
-          ? `Your ${doc.sourceType} proof of funds ($${doc.fundsAmount.toLocaleString()}) is verified. You're clear to bid.`
-          : `Your proof of funds document needs another look: ${doc.reviewerNote ?? "please resubmit."}`,
-      link: `/investor/proof-of-funds`,
-    },
-  });
+  const notifyInput: NotifyInput = {
+    userId: doc.investorId,
+    category: "ACCOUNT",
+    title: status === "VERIFIED" ? "Proof of Funds verified" : "Proof of Funds needs attention",
+    body:
+      status === "VERIFIED"
+        ? `Your ${doc.sourceType} proof of funds ($${doc.fundsAmount.toLocaleString()}) is verified. You're clear to bid.`
+        : `Your proof of funds document needs another look: ${doc.reviewerNote ?? "please resubmit."}`,
+    link: `/investor/proof-of-funds`,
+  };
+  await createNotification(prisma, notifyInput);
+  after(() => dispatchExternalChannels(notifyInput));
 
   return NextResponse.json({ doc });
 }

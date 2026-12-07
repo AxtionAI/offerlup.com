@@ -1,3 +1,5 @@
+import { conditionTiers } from "@/lib/validation";
+
 /**
  * Offer pricing model.
  *
@@ -46,6 +48,19 @@ export function estimateOfferRange(zillowEstimate: number, maxRehabPct: number) 
     low: Math.round(low),
     high: Math.round(high),
   };
+}
+
+/**
+ * BatchData has no rehab-cost field, so admin's rehab-cost input is pre-filled with a rule
+ * of thumb: the midpoint of the seller's self-reported condition tier's rehab-percentage
+ * range, applied to a market-value proxy (BatchData's estimated value, or the Zillow
+ * Estimate as a fallback). Admin can always override before approving.
+ */
+export function estimateRehabCost(marketValue: number, condition: string) {
+  const tier = conditionTiers.find((t) => t.value === condition);
+  if (!tier || marketValue <= 0) return 0;
+  const midpointPct = (tier.minRehabPct + tier.maxRehabPct) / 2;
+  return Math.round(marketValue * midpointPct);
 }
 
 export const PLATFORM_FEE_RATE = 0.06;

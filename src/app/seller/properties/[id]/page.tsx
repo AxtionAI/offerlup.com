@@ -8,6 +8,7 @@ import { formatCurrency } from "@/lib/offer";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { photoCategoryOptions } from "@/lib/validation";
 import { PropertyEnrichmentPanel } from "@/components/PropertyEnrichmentPanel";
+import { redactOwnerIdentity } from "@/lib/batchdata";
 
 const STEPS = [
   "SUBMITTED",
@@ -124,11 +125,11 @@ export default async function SellerPropertyDetail({ params }: { params: Promise
                     status: property.enrichment.status,
                     errorMessage: property.enrichment.errorMessage,
                     fetchedAt: property.enrichment.fetchedAt.toISOString(),
-                    data: property.enrichment.data as never,
+                    data: redactOwnerIdentity(property.enrichment.data) as never,
                   }
                 : null
             }
-            sellerFullName={property.seller.fullName}
+            sellerFullName=""
             submitted={{
               yearBuilt: property.yearBuilt,
               squareFeet: property.squareFeet,

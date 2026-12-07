@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export function PublicFooter() {
   return (
@@ -7,10 +8,7 @@ export function PublicFooter() {
         <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
           <div className="col-span-2 md:col-span-1">
             <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white">
-                OL
-              </span>
-              <span className="text-lg font-extrabold tracking-tight text-ink-900">OfferLup</span>
+              <BrandLogo className="h-9 w-auto" />
             </div>
             <p className="mt-3 max-w-xs text-sm text-ink-500">
               The wholesale marketplace where vetted investors compete for your house, so you get top dollar

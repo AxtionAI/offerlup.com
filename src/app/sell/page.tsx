@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 import { propertyTypeOptions, conditionTiers, challengeOptions, featureOptionGroups, photoCategoryOptions } from "@/lib/validation";
 import { estimateOfferRange, formatCurrency } from "@/lib/offer";
 import { WizardStepper } from "@/components/WizardStepper";
@@ -99,7 +100,57 @@ export default function SellPage() {
   const [mortgagePayoff, setMortgagePayoff] = useState("");
   const [closingCosts, setClosingCosts] = useState("");
 
+  const [lookupStatus, setLookupStatus] = useState<"idle" | "loading" | "MATCHED" | "NO_MATCH" | "ERROR" | "NOT_CONFIGURED">("idle");
+  const [lookupValue, setLookupValue] = useState<number | null>(null);
+  const [manualOverride, setManualOverride] = useState(false);
+  const [lookedUpKey, setLookedUpKey] = useState<string | null>(null);
+
   const update = (patch: Partial<FormState>) => setForm((f) => ({ ...f, ...patch }));
+
+  function addressKey(addressLine1: string, city: string, state: string, zip: string) {
+    return `${addressLine1}|${city}|${state}|${zip}`.toLowerCase();
+  }
+
+  async function runLookup(addressLine1: string, city: string, state: string, zip: string) {
+    if (!addressLine1 || !city || !state || !zip) return;
+    const key = addressKey(addressLine1, city, state, zip);
+    setLookedUpKey(key);
+    setLookupStatus("loading");
+    setManualOverride(false);
+    try {
+      const res = await fetch("/api/properties/lookup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ addressLine1, city, state, zip }),
+      });
+      const data = await res.json();
+      if (data.status === "MATCHED") {
+        const d = data.data ?? {};
+        const estValue: number | null = d.valuation?.estimatedValue ?? d.assessment?.totalMarketValue ?? null;
+        setLookupStatus("MATCHED");
+        setLookupValue(estValue);
+        setForm((f) => ({
+          ...f,
+          zillowEstimate: estValue ? String(estValue) : f.zillowEstimate,
+          yearBuilt: !f.yearBuilt && d.building?.yearBuilt ? String(d.building.yearBuilt) : f.yearBuilt,
+          squareFeet:
+            f.squareFeet === initialState.squareFeet && d.building?.livingAreaSquareFeet
+              ? String(d.building.livingAreaSquareFeet)
+              : f.squareFeet,
+          bedrooms:
+            f.bedrooms === initialState.bedrooms && d.building?.bedroomCount ? String(d.building.bedroomCount) : f.bedrooms,
+          bathrooms:
+            f.bathrooms === initialState.bathrooms && d.building?.bathroomCount ? String(d.building.bathroomCount) : f.bathrooms,
+        }));
+      } else {
+        setLookupStatus(data.status ?? "ERROR");
+        setLookupValue(null);
+      }
+    } catch {
+      setLookupStatus("ERROR");
+      setLookupValue(null);
+    }
+  }
 
   const toggleChallenge = (v: string) =>
     setForm((f) => ({
@@ -188,6 +239,10 @@ export default function SellPage() {
       setError("Fill in the full property address to continue.");
       return;
     }
+    if (step === 0) {
+      const key = addressKey(form.addressLine1, form.city, form.state, form.zip);
+      if (key !== lookedUpKey) runLookup(form.addressLine1, form.city, form.state, form.zip);
+    }
     if (step === 1 && !form.zillowEstimate) {
       setError("Enter an estimated market value to continue.");
       return;
@@ -227,10 +282,7 @@ export default function SellPage() {
       <header className="border-b border-ink-100 bg-white">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white">
-              OL
-            </span>
-            <span className="text-lg font-extrabold tracking-tight text-ink-900">OfferLup</span>
+            <BrandLogo className="h-9 w-auto" />
           </Link>
         </div>
       </header>
@@ -249,15 +301,17 @@ export default function SellPage() {
                     className={inputCls}
                     value={form.addressLine1}
                     onChange={(v) => update({ addressLine1: v })}
-                    onAddressSelect={(addr) =>
-                      update({
+                    onAddressSelect={(addr) => {
+                      const next = {
                         addressLine1: addr.addressLine1 || form.addressLine1,
                         city: addr.city || form.city,
                         state: addr.state || form.state,
                         zip: addr.zip || form.zip,
                         county: addr.county || form.county,
-                      })
-                    }
+                      };
+                      update(next);
+                      runLookup(next.addressLine1, next.city, next.state, next.zip);
+                    }}
                     placeholder="Start typing your address…"
                   />
                 </Field>
@@ -467,8 +521,57 @@ export default function SellPage() {
               <p className="mt-1 text-sm text-ink-500">A realistic starting range — not a written offer.</p>
 
               <Field label="What's the home's estimated market value today?" className="mt-6">
-                <input type="number" className={inputCls} value={form.zillowEstimate} onChange={(e) => update({ zillowEstimate: e.target.value })} placeholder="e.g. 350000" />
-                <span className="mt-1 block text-xs text-ink-400">An estimate is fine — pull it from Zillow, Redfin, or your own sense of the market.</span>
+                {lookupStatus === "loading" && (
+                  <p className="rounded-lg border border-ink-200 bg-ink-50 px-3.5 py-2.5 text-sm text-ink-500">
+                    Pulling an estimate for your address…
+                  </p>
+                )}
+                {lookupStatus === "MATCHED" && !manualOverride ? (
+                  <div>
+                    <div className="flex items-center justify-between rounded-lg border border-ink-200 bg-ink-50 px-3.5 py-2.5">
+                      <span className="text-sm font-semibold text-ink-900">{formatCurrency(lookupValue)}</span>
+                      <span className="text-xs text-ink-400">Pulled via OfferLup</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setManualOverride(true)}
+                      className="mt-1.5 text-xs font-semibold text-brand-700 underline"
+                    >
+                      This doesn&apos;t look right — let me enter my own
+                    </button>
+                  </div>
+                ) : (
+                  lookupStatus !== "loading" && (
+                    <>
+                      <input
+                        type="number"
+                        className={inputCls}
+                        value={form.zillowEstimate}
+                        onChange={(e) => update({ zillowEstimate: e.target.value })}
+                        placeholder="e.g. 350000"
+                      />
+                      <span className="mt-1 block text-xs text-ink-400">
+                        {lookupStatus === "NO_MATCH"
+                          ? "We couldn't find a match for this address — enter your best estimate."
+                          : lookupStatus === "ERROR" || lookupStatus === "NOT_CONFIGURED"
+                            ? "We couldn't pull a value automatically — enter your best estimate."
+                            : "An estimate is fine — pull it from Zillow, Redfin, or your own sense of the market."}
+                      </span>
+                      {manualOverride && lookupValue != null && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setManualOverride(false);
+                            update({ zillowEstimate: String(lookupValue) });
+                          }}
+                          className="mt-1.5 text-xs font-semibold text-brand-700 underline"
+                        >
+                          Use the pulled value instead ({formatCurrency(lookupValue)})
+                        </button>
+                      )}
+                    </>
+                  )
+                )}
               </Field>
 
               <div className="mt-6">

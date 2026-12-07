@@ -11,7 +11,7 @@ function money(n: number | null | undefined) {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
 }
 
-type Bid = { id: string; amount: number; status: string; investorId: string; createdAt: string; investor: { id: string; fullName: string } };
+type Bid = { id: string; amount: number; status: string; investorId: string; createdAt: string };
 type PropertyDetail = {
   id: string;
   addressLine1: string;
@@ -30,7 +30,6 @@ type PropertyDetail = {
   auctionEndsAt: string | null;
   winningBidAmount: number | null;
   awardedInvestorId: string | null;
-  seller: { fullName: string };
   enrichment: PropertyEnrichmentData | null;
   photos: { url: string }[];
   bids: Bid[];

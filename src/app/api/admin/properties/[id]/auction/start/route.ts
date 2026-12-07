@@ -1,6 +1,10 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
+import { scoreMatch } from "@/lib/matching";
+import { createNotification, dispatchExternalChannels, type NotifyInput } from "@/lib/notify";
+
+const MATCH_NOTIFY_THRESHOLD = 60;
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -32,14 +36,42 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     },
   });
 
-  await prisma.notification.create({
-    data: {
+  const notifyInputs: NotifyInput[] = [
+    {
       userId: property.sellerId,
+      category: "STAGE_UPDATE",
       title: "Investors are now bidding on your property",
       body: `${property.addressLine1} went live to our investor network. Your guaranteed offer stays fixed regardless of the auction outcome.`,
       link: `/seller/properties/${property.id}`,
+      whatsapp: { template: "offerlup_stage_update", params: [property.addressLine1, "live for investor bidding"] },
     },
+  ];
+
+  const activeBuyBoxes = await prisma.buyBox.findMany({
+    where: { active: true },
+    include: { markets: true },
   });
+  const matchedInvestorIds = new Set<string>();
+  for (const buyBox of activeBuyBoxes) {
+    if (matchedInvestorIds.has(buyBox.investorId)) continue;
+    if (scoreMatch(buyBox, updated) >= MATCH_NOTIFY_THRESHOLD) {
+      matchedInvestorIds.add(buyBox.investorId);
+      notifyInputs.push({
+        userId: buyBox.investorId,
+        category: "NEW_MATCH",
+        title: "New property matches your buy box",
+        body: `${property.addressLine1} (${property.city}, ${property.state}) just went live for bidding and fits "${buyBox.name}".`,
+        link: `/investor/auctions/${property.id}`,
+        whatsapp: {
+          template: "offerlup_new_match",
+          params: [property.addressLine1, `$${(updated.startingBid ?? 0).toLocaleString()}`],
+        },
+      });
+    }
+  }
+
+  await Promise.all(notifyInputs.map((input) => createNotification(prisma, input)));
+  after(() => Promise.allSettled(notifyInputs.map((input) => dispatchExternalChannels(input))));
 
   return NextResponse.json({ property: updated });
 }

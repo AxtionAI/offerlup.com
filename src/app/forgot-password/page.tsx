@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -35,10 +36,7 @@ export default function ForgotPasswordPage() {
     <main className="flex min-h-screen items-center justify-center bg-cream-50 px-4">
       <div className="w-full max-w-md rounded-2xl border border-ink-100 bg-white p-8 shadow-sm">
         <Link href="/" className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white">
-            OL
-          </span>
-          <span className="text-lg font-extrabold tracking-tight text-ink-900">OfferLup</span>
+          <BrandLogo className="h-9 w-auto" />
         </Link>
 
         {submitted ? (

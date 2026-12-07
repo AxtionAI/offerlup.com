@@ -3,6 +3,7 @@
 import { Fragment, useMemo, useState } from "react";
 import { StatusPill } from "@/components/StatusPill";
 import { formatCurrency } from "@/lib/offer";
+import { isLikelyTestAccount } from "@/lib/testData";
 
 type Purchase = {
   id: string;
@@ -78,7 +79,14 @@ export function AdminInvestorsTable({ investors }: { investors: InvestorRow[] })
                 <Fragment key={inv.id}>
                   <tr className="hover:bg-ink-50/50">
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-ink-900">{inv.fullName}</p>
+                      <div className="flex items-center gap-1.5">
+                        <p className="font-semibold text-ink-900">{inv.fullName}</p>
+                        {isLikelyTestAccount(inv.email) && (
+                          <span className="rounded-full bg-ink-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-500">
+                            Test?
+                          </span>
+                        )}
+                      </div>
                       <p className="text-xs text-ink-500">
                         {inv.companies.length > 0 ? inv.companies.join(", ") : inv.email}
                       </p>

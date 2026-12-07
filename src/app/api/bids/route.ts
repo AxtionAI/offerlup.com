@@ -1,8 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { bidSchema } from "@/lib/validation";
 import { settleAuctionIfNeeded } from "@/lib/auction";
+import { createNotification, dispatchExternalChannels, type NotifyInput } from "@/lib/notify";
 
 export async function POST(req: NextRequest) {
   const session = await getSession();
@@ -53,6 +54,8 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const notifyInputs: NotifyInput[] = [];
+
   const bid = await prisma.$transaction(async (tx) => {
     await tx.bid.updateMany({
       where: { propertyId, status: { in: ["ACTIVE", "WINNING"] } },
@@ -69,18 +72,34 @@ export async function POST(req: NextRequest) {
     });
 
     if (currentTop && currentTop.investorId !== session.userId) {
-      await tx.notification.create({
-        data: {
-          userId: currentTop.investorId,
-          title: "You've been outbid",
-          body: `Someone bid $${amount.toLocaleString()} on ${property.addressLine1}. Jump back in before the clock runs out.`,
-          link: `/investor/auctions/${propertyId}`,
-        },
-      });
+      const outbidInput: NotifyInput = {
+        userId: currentTop.investorId,
+        category: "OUTBID",
+        title: "You've been outbid",
+        body: `Someone bid $${amount.toLocaleString()} on ${property.addressLine1}. Jump back in before the clock runs out.`,
+        link: `/investor/auctions/${propertyId}`,
+        whatsapp: { template: "offerlup_outbid", params: [property.addressLine1, amount.toLocaleString()] },
+      };
+      await createNotification(tx, outbidInput);
+      notifyInputs.push(outbidInput);
     }
+
+    const sellerInput: NotifyInput = {
+      userId: property.sellerId,
+      category: "BID",
+      title: "New bid on your property",
+      body: `An investor bid $${amount.toLocaleString()} on ${property.addressLine1}.`,
+      link: `/seller/properties/${propertyId}`,
+      smsBody: `OfferLup: New $${amount.toLocaleString()} bid on ${property.addressLine1}.`,
+      whatsapp: { template: "offerlup_new_bid", params: [property.addressLine1, amount.toLocaleString()] },
+    };
+    await createNotification(tx, sellerInput);
+    notifyInputs.push(sellerInput);
 
     return newBid;
   });
+
+  after(() => Promise.allSettled(notifyInputs.map((input) => dispatchExternalChannels(input))));
 
   return NextResponse.json({ bid });
 }

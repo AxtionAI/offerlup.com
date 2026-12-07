@@ -91,7 +91,7 @@ export function PropertyEnrichmentPanel({
     return (
       <div className="rounded-2xl border border-ink-100 bg-white p-6">
         <h2 className="font-bold text-ink-900">County &amp; Title Records</h2>
-        <p className="mt-2 text-sm text-ink-400">Fetching from BatchData — check back in a moment.</p>
+        <p className="mt-2 text-sm text-ink-400">Waiting for OfferLup — check back in a moment.</p>
       </div>
     );
   }
@@ -126,7 +126,7 @@ export function PropertyEnrichmentPanel({
     <div className="rounded-2xl border border-ink-100 bg-white p-6">
       <div className="flex items-center justify-between">
         <h2 className="font-bold text-ink-900">County &amp; Title Records</h2>
-        <span className="text-xs text-ink-400">via BatchData · {date(enrichment.fetchedAt)}</span>
+        <span className="text-xs text-ink-400">via OfferLup · {date(enrichment.fetchedAt)}</span>
       </div>
 
       {ownerNameMismatch && (

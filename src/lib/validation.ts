@@ -274,3 +274,95 @@ export const bulkInvestorRowSchema = z.object({
 });
 
 export type BulkInvestorRow = z.infer<typeof bulkInvestorRowSchema>;
+
+/**
+ * One row of a seller bulk-property CSV import, after the seller maps CSV
+ * columns to these keys. Every field arrives as a raw string (or is absent)
+ * — numeric coercion and enum fuzzy-matching happen server-side in the
+ * import route via helpers in lib/investorImport.ts.
+ */
+export const bulkPropertyRowSchema = z.object({
+  addressLine1: z.string().trim().min(3, "Missing street address"),
+  addressLine2: z.string().trim().optional().or(z.literal("")),
+  city: z.string().trim().min(2, "Missing city"),
+  state: z.string().trim().min(2, "Missing state").max(2, "Use a 2-letter state code"),
+  zip: z.string().trim().min(5, "Missing ZIP code"),
+  county: z.string().trim().optional().or(z.literal("")),
+  propertyType: z.string().trim().min(1, "Missing property type"),
+  condition: z.string().trim().min(1, "Missing condition"),
+  bedrooms: z.string().trim().min(1, "Missing bedrooms"),
+  bathrooms: z.string().trim().min(1, "Missing bathrooms"),
+  squareFeet: z.string().trim().min(1, "Missing square feet"),
+  yearBuilt: z.string().optional().or(z.literal("")),
+  lotSizeSqft: z.string().optional().or(z.literal("")),
+  stories: z.string().optional().or(z.literal("")),
+  garageSpaces: z.string().optional().or(z.literal("")),
+  hasPool: z.string().optional().or(z.literal("")),
+  hasHoa: z.string().optional().or(z.literal("")),
+  hoaFeeMonthly: z.string().optional().or(z.literal("")),
+  zillowEstimate: z.string().trim().min(1, "Missing estimated value"),
+  occupancy: z.string().optional().or(z.literal("")),
+  reasonForSelling: z.string().optional().or(z.literal("")),
+  timelineToSell: z.string().optional().or(z.literal("")),
+  askingPrice: z.string().optional().or(z.literal("")),
+});
+
+export type BulkPropertyRow = z.infer<typeof bulkPropertyRowSchema>;
+
+/**
+ * Admin-facing form for converting a reviewed WhatsAppLead into a real
+ * Property. Unlike the bulk-upload row, this is filled in by hand in the
+ * UI (pre-populated from whatever the parser found), so fields arrive
+ * already typed rather than as raw CSV strings.
+ */
+export const whatsappLeadConvertSchema = z.object({
+  addressLine1: z.string().trim().min(3, "Street address is required"),
+  addressLine2: z.string().trim().optional().or(z.literal("")),
+  city: z.string().trim().min(2, "City is required"),
+  state: z.string().trim().min(2, "State is required").max(2, "Use a 2-letter state code"),
+  zip: z.string().trim().min(5, "Enter a valid ZIP code"),
+  county: z.string().trim().optional().or(z.literal("")),
+  propertyType: z.enum(["SINGLE_FAMILY", "MULTI_FAMILY", "CONDO", "TOWNHOME", "LAND", "MOBILE_HOME"]),
+  condition: z.enum(["NEEDS_FULL_REHAB", "NEEDS_MODERATE_WORK", "LIGHT_COSMETIC", "MOVE_IN_READY"]),
+  bedrooms: z.coerce.number().int().min(0).max(20),
+  bathrooms: z.coerce.number().min(0).max(20),
+  squareFeet: z.coerce.number().int().min(100).max(50000),
+  zillowEstimate: z.coerce.number().min(1, "Enter an estimated market value"),
+  askingPrice: optionalNumber(),
+  sellerName: z.string().trim().optional().or(z.literal("")),
+  sellerPhone: z.string().trim().optional().or(z.literal("")),
+});
+
+export type WhatsappLeadConvertInput = z.infer<typeof whatsappLeadConvertSchema>;
+
+export const notificationPreferencesSchema = z.object({
+  notifyEmailEnabled: z.boolean(),
+  notifySmsEnabled: z.boolean(),
+  notifyWhatsappEnabled: z.boolean(),
+  whatsappPhone: z.string().trim().min(7, "Enter a valid phone number").optional().or(z.literal("")),
+});
+
+export const documentSignerInputSchema = z.object({
+  name: z.string().trim().min(1, "Enter a name"),
+  email: z.string().trim().toLowerCase().email("Enter a valid email"),
+  role: z.enum(["SELLER", "BUYER", "ADMIN", "OTHER"]).default("OTHER"),
+  phone: z.string().trim().optional().or(z.literal("")),
+});
+
+export const documentCreateSchema = z.object({
+  type: z.enum(["PURCHASE_AGREEMENT", "ASSIGNMENT_CONTRACT", "JV_AGREEMENT", "NOVATION_AGREEMENT", "OTHER"]),
+  title: z.string().trim().min(2, "Enter a title"),
+  content: z.string().trim().min(10, "The document body can't be empty"),
+  propertyId: z.string().trim().optional().or(z.literal("")),
+  signers: z.array(documentSignerInputSchema).min(1, "Add at least one signer"),
+});
+
+export const signatureSubmitSchema = z.object({
+  typedName: z.string().trim().min(2, "Type your full legal name"),
+  signatureImage: z.string().trim().min(10, "Draw your signature"),
+  agree: z.boolean().refine((v) => v === true, "You must agree to sign electronically"),
+});
+
+export const declineSubmitSchema = z.object({
+  reason: z.string().trim().optional().or(z.literal("")),
+});

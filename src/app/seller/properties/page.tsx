@@ -19,9 +19,17 @@ export default async function SellerPropertiesPage() {
     <div>
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-extrabold text-ink-900">My Properties</h1>
-        <Link href="/sell" className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
-          + Submit Property
-        </Link>
+        <div className="flex gap-2">
+          <Link
+            href="/seller/properties/bulk-upload"
+            className="rounded-lg border border-ink-200 px-4 py-2 text-sm font-semibold text-ink-700 hover:bg-ink-50"
+          >
+            Bulk Upload
+          </Link>
+          <Link href="/sell" className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
+            + Submit Property
+          </Link>
+        </div>
       </div>
 
       {properties.length === 0 ? (

@@ -72,191 +72,380 @@ enum BidStatus {
   WITHDRAWN
 }
 
-model User {
-  id            String   @id @default(cuid())
-  email         String   @unique
-  passwordHash  String
-  role          Role
-  fullName      String
-  phone         String?
-  companyName   String?
-  companyNames  String   @default("[]")
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+enum NotificationCategory {
+  BID
+  OUTBID
+  AUCTION_WON
+  AUCTION_LOST
+  NEW_MATCH
+  STAGE_UPDATE
+  ACCOUNT
+  ADMIN_ALERT
+  DOCUMENT
+}
 
-  properties        Property[]       @relation("SellerProperties")
-  buyBoxes          BuyBox[]
-  proofOfFunds      ProofOfFunds[]
-  bids              Bid[]
-  wonAuctions       Property[]       @relation("AwardedInvestor")
-  notifications     Notification[]
+enum DocumentType {
+  PURCHASE_AGREEMENT
+  ASSIGNMENT_CONTRACT
+  JV_AGREEMENT
+  NOVATION_AGREEMENT
+  OTHER
+}
+
+enum DocumentStatus {
+  DRAFT
+  SENT
+  PARTIALLY_SIGNED
+  COMPLETED
+  DECLINED
+  VOIDED
+}
+
+enum SignerStatus {
+  PENDING
+  VIEWED
+  SIGNED
+  DECLINED
+}
+
+enum SignerRole {
+  SELLER
+  BUYER
+  ADMIN
+  OTHER
+}
+
+model User {
+  id           String  @id @default(cuid())
+  email        String  @unique
+  passwordHash String
+  role         Role
+  fullName     String
+  phone        String?
+  companyName  String?
+  companyNames String  @default("[]")
+
+  // Notification channel preferences. Email defaults on; SMS/WhatsApp are
+  // opt-in since they reach a phone directly. whatsappPhone falls back to
+  // `phone` at send time when unset, so most users never need to set it.
+  notifyEmailEnabled    Boolean @default(true)
+  notifySmsEnabled      Boolean @default(false)
+  notifyWhatsappEnabled Boolean @default(false)
+  whatsappPhone         String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  properties          Property[]           @relation("SellerProperties")
+  buyBoxes            BuyBox[]
+  proofOfFunds        ProofOfFunds[]
+  bids                Bid[]
+  wonAuctions         Property[]           @relation("AwardedInvestor")
+  notifications       Notification[]
   passwordResetTokens PasswordResetToken[]
+  documentsCreated    Document[]           @relation("DocumentsCreated")
+  documentSigners     DocumentSigner[]
 }
 
 model PasswordResetToken {
-  id         String    @id @default(cuid())
-  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId     String
-  tokenHash  String    @unique
-  expiresAt  DateTime
-  usedAt     DateTime?
-  createdAt  DateTime  @default(now())
+  id        String    @id @default(cuid())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
 
   @@index([userId])
 }
 
 model Property {
-  id                String             @id @default(cuid())
-  seller            User               @relation("SellerProperties", fields: [sellerId], references: [id])
-  sellerId          String
+  id       String @id @default(cuid())
+  seller   User   @relation("SellerProperties", fields: [sellerId], references: [id])
+  sellerId String
 
-  addressLine1      String
-  addressLine2      String?
-  city              String
-  state             String
-  zip               String
-  county            String?
-  latitude          Float?
-  longitude         Float?
+  addressLine1 String
+  addressLine2 String?
+  city         String
+  state        String
+  zip          String
+  county       String?
+  latitude     Float?
+  longitude    Float?
 
-  propertyType      PropertyType
-  condition         PropertyCondition
-  bedrooms          Int
-  bathrooms         Float
-  squareFeet         Int
-  lotSizeSqft       Int?
-  yearBuilt         Int?
-  stories           Int?
-  garageSpaces      Int?
-  hasPool           Boolean            @default(false)
-  hasHoa            Boolean            @default(false)
-  hoaFeeMonthly     Float?
-  features          String             @default("[]")
+  propertyType  PropertyType
+  condition     PropertyCondition
+  bedrooms      Int
+  bathrooms     Float
+  squareFeet    Int
+  lotSizeSqft   Int?
+  yearBuilt     Int?
+  stories       Int?
+  garageSpaces  Int?
+  hasPool       Boolean           @default(false)
+  hasHoa        Boolean           @default(false)
+  hoaFeeMonthly Float?
+  features      String            @default("[]")
 
-  zillowEstimate    Float
-  afterRepairValue  Float?
-  rehabCost         Float?
-  offerPrice        Float?
+  zillowEstimate   Float
+  afterRepairValue Float?
+  rehabCost        Float?
+  offerPrice       Float?
 
-  occupancy         String?
-  challenges        String             @default("[]")
-  reasonForSelling  String?
-  timelineToSell    String?
-  askingPrice       Float?
+  occupancy        String?
+  challenges       String  @default("[]")
+  reasonForSelling String?
+  timelineToSell   String?
+  askingPrice      Float?
 
-  photos            Photo[]
-  enrichment        PropertyEnrichment?
+  sourceChannel String?
+  rawSourceText String?
+  whatsappLeads WhatsAppLead[]
 
-  status            SubmissionStatus   @default(SUBMITTED)
-  rejectionReason   String?
+  photos     Photo[]
+  enrichment PropertyEnrichment?
 
-  auctionStartsAt   DateTime?
-  auctionEndsAt     DateTime?
-  startingBid       Float?
-  minBidIncrement   Float             @default(500)
+  status          SubmissionStatus @default(SUBMITTED)
+  rejectionReason String?
 
-  bids              Bid[]
+  auctionStartsAt DateTime?
+  auctionEndsAt   DateTime?
+  startingBid     Float?
+  minBidIncrement Float     @default(500)
 
-  awardedInvestor   User?             @relation("AwardedInvestor", fields: [awardedInvestorId], references: [id])
+  bids Bid[]
+
+  awardedInvestor   User?   @relation("AwardedInvestor", fields: [awardedInvestorId], references: [id])
   awardedInvestorId String?
   winningBidAmount  Float?
   platformFeeAmount Float?
 
-  createdAt         DateTime          @default(now())
-  updatedAt         DateTime          @updatedAt
+  documents Document[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model PropertyEnrichment {
-  id         String           @id @default(cuid())
-  property   Property         @relation(fields: [propertyId], references: [id], onDelete: Cascade)
-  propertyId String           @unique
-  status     EnrichmentStatus
+  id           String           @id @default(cuid())
+  property     Property         @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  propertyId   String           @unique
+  status       EnrichmentStatus
   errorMessage String?
   // Full "properties[0]" object from BatchData's property/lookup/all-attributes response.
-  data       Json?
-  fetchedAt  DateTime         @default(now())
+  data         Json?
+  fetchedAt    DateTime         @default(now())
 }
 
 model Photo {
-  id          String        @id @default(cuid())
-  property    Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
-  propertyId  String
-  url         String
-  caption     String?
-  category    PhotoCategory @default(OTHER)
-  sortOrder   Int           @default(0)
-  createdAt   DateTime      @default(now())
+  id         String        @id @default(cuid())
+  property   Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  propertyId String
+  url        String
+  caption    String?
+  category   PhotoCategory @default(OTHER)
+  sortOrder  Int           @default(0)
+  createdAt  DateTime      @default(now())
 }
 
 model BuyBox {
-  id                String   @id @default(cuid())
-  investor          User     @relation(fields: [investorId], references: [id])
-  investorId        String
+  id         String @id @default(cuid())
+  investor   User   @relation(fields: [investorId], references: [id])
+  investorId String
 
-  name              String
-  active            Boolean  @default(true)
+  name   String
+  active Boolean @default(true)
 
-  markets           BuyBoxMarket[]
-  propertyTypes     String
-  minBedrooms       Int?
-  minBathrooms      Float?
-  minSquareFeet     Int?
-  maxSquareFeet     Int?
-  conditions        String
-  minPrice          Float?
-  maxPrice          Float?
-  minYearBuilt      Int?
-  minGarageSpaces   Int?
-  requiresPool      Boolean  @default(false)
-  desiredFeatures   String   @default("[]")
+  markets         BuyBoxMarket[]
+  propertyTypes   String
+  minBedrooms     Int?
+  minBathrooms    Float?
+  minSquareFeet   Int?
+  maxSquareFeet   Int?
+  conditions      String
+  minPrice        Float?
+  maxPrice        Float?
+  minYearBuilt    Int?
+  minGarageSpaces Int?
+  requiresPool    Boolean        @default(false)
+  desiredFeatures String         @default("[]")
 
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model BuyBoxMarket {
-  id          String  @id @default(cuid())
-  buyBox      BuyBox  @relation(fields: [buyBoxId], references: [id], onDelete: Cascade)
-  buyBoxId    String
-  label       String
-  city        String?
-  county      String?
-  state       String?
-  zip         String?
+  id       String  @id @default(cuid())
+  buyBox   BuyBox  @relation(fields: [buyBoxId], references: [id], onDelete: Cascade)
+  buyBoxId String
+  label    String
+  city     String?
+  county   String?
+  state    String?
+  zip      String?
 }
 
 model ProofOfFunds {
-  id              String                   @id @default(cuid())
-  investor        User                     @relation(fields: [investorId], references: [id])
-  investorId      String
-  documentName    String
-  documentUrl     String
-  fundsAmount     Float
-  sourceType      String
-  status          FundsVerificationStatus  @default(PENDING)
-  reviewerNote    String?
-  createdAt       DateTime                 @default(now())
-  updatedAt       DateTime                 @updatedAt
+  id           String                  @id @default(cuid())
+  investor     User                    @relation(fields: [investorId], references: [id])
+  investorId   String
+  documentName String
+  documentUrl  String
+  fundsAmount  Float
+  sourceType   String
+  status       FundsVerificationStatus @default(PENDING)
+  reviewerNote String?
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
 }
 
 model Bid {
-  id          String     @id @default(cuid())
-  property    Property   @relation(fields: [propertyId], references: [id])
-  propertyId  String
-  investor    User       @relation(fields: [investorId], references: [id])
-  investorId  String
-  amount      Float
-  status      BidStatus  @default(ACTIVE)
-  createdAt   DateTime   @default(now())
+  id         String    @id @default(cuid())
+  property   Property  @relation(fields: [propertyId], references: [id])
+  propertyId String
+  investor   User      @relation(fields: [investorId], references: [id])
+  investorId String
+  amount     Float
+  status     BidStatus @default(ACTIVE)
+  createdAt  DateTime  @default(now())
 }
 
 model Notification {
-  id          String   @id @default(cuid())
-  user        User     @relation(fields: [userId], references: [id])
-  userId      String
-  title       String
-  body        String
-  link        String?
-  read        Boolean  @default(false)
-  createdAt   DateTime @default(now())
+  id        String               @id @default(cuid())
+  user      User                 @relation(fields: [userId], references: [id])
+  userId    String
+  category  NotificationCategory @default(STAGE_UPDATE)
+  title     String
+  body      String
+  link      String?
+  read      Boolean              @default(false)
+  createdAt DateTime             @default(now())
+
+  @@index([userId])
+}
+
+/**
+ * A contract/agreement sent out for e-signature (purchase agreements,
+ * assignment contracts, JV agreements, novations, or a freeform "OTHER").
+ * `content` is the frozen plain-text body shown to every signer — it's
+ * editable while DRAFT and locked the moment it's sent, so what gets signed
+ * can never silently change underneath a signer mid-flow.
+ */
+model Document {
+  id      String         @id @default(cuid())
+  type    DocumentType
+  title   String
+  content String
+  status  DocumentStatus @default(DRAFT)
+
+  property   Property? @relation(fields: [propertyId], references: [id])
+  propertyId String?
+
+  createdBy   User   @relation("DocumentsCreated", fields: [createdById], references: [id])
+  createdById String
+
+  signers DocumentSigner[]
+
+  sentAt      DateTime?
+  completedAt DateTime?
+  voidedAt    DateTime?
+  voidReason  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([propertyId])
+  @@index([createdById])
+}
+
+/**
+ * One party's signing slot on a Document. `userId` is set when the signer's
+ * email matches a platform account (so they get the normal in-app +
+ * preference-aware notification); otherwise they're an external party
+ * (e.g. a JV partner with no account) reached by email/SMS directly.
+ * `token` is an unguessable capability link (like a calendar invite link),
+ * stored directly rather than hashed: unlike a password-reset token it only
+ * grants view/sign access to this one document (never account access), it
+ * needs to keep working for "view the signed copy" after signing, and the
+ * document can be voided to revoke it, so password-style hashing isn't
+ * needed here.
+ */
+model DocumentSigner {
+  id         String   @id @default(cuid())
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  documentId String
+
+  user   User?   @relation(fields: [userId], references: [id])
+  userId String?
+
+  name  String
+  email String
+  phone String?
+  role  SignerRole @default(OTHER)
+
+  token  String       @unique
+  status SignerStatus @default(PENDING)
+
+  viewedAt DateTime?
+
+  typedName      String?
+  signatureImage String?
+  signedAt       DateTime?
+  ipAddress      String?
+  userAgent      String?
+
+  declinedAt    DateTime?
+  declineReason String?
+
+  createdAt DateTime @default(now())
+
+  @@index([documentId])
+  @@index([userId])
+}
+
+enum WhatsAppLeadStatus {
+  NEW
+  CONVERTED
+  DISMISSED
+  /** A follow-up message (e.g. an extra photo) folded into an existing NEW
+   * lead within the merge window — kept only so a duplicate webhook
+   * delivery of that message id is recognized and skipped; never shown. */
+  MERGED
+}
+
+/**
+ * A raw off-market deal post captured from the "Property Source - OFF
+ * Market Deals" WhatsApp group via forwards to the business number's
+ * webhook. Free-text + photos, best-effort parsed — never auto-published.
+ * An admin reviews it and either converts it into a real Property (filling
+ * in whatever the parser couldn't confidently extract) or dismisses it.
+ */
+model WhatsAppLead {
+  id          String  @id @default(cuid())
+  waMessageId String  @unique
+  fromPhone   String
+  fromName    String?
+
+  rawText   String?
+  photoUrls String  @default("[]")
+
+  parsedAddress String?
+  parsedCity    String?
+  parsedState   String?
+  parsedZip     String?
+  parsedPrice   Float?
+  parsedBeds    Int?
+  parsedBaths   Float?
+  parsedSqft    Int?
+
+  status      WhatsAppLeadStatus @default(NEW)
+  property    Property?          @relation(fields: [propertyId], references: [id])
+  propertyId  String?
+  dismissedAt DateTime?
+
+  receivedAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([status])
+  @@index([fromPhone, receivedAt])
 }

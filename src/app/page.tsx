@@ -4,6 +4,8 @@ import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
 import { PropertyShowcase } from "@/components/PropertyShowcase";
 import { PropertyPlaceholder } from "@/components/illustrations/PropertyPlaceholder";
+import { KeyHandoverIllustration } from "@/components/illustrations/KeyHandoverIllustration";
+import { FamilyMoveInIllustration } from "@/components/illustrations/FamilyMoveInIllustration";
 import { Testimonials } from "@/components/Testimonials";
 import { Reveal } from "@/components/Reveal";
 
@@ -64,18 +66,20 @@ export default function Home() {
             sizes="100vw"
             className="-z-10 animate-kenburns object-cover object-[center_30%] brightness-110 saturate-110"
           />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-900/70 via-brand-900/45 to-brand-900/10" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-900/30 via-transparent to-cash-300/10" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-br from-navy-900/70 via-navy-800/35 to-brand-700/10" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-600/20 via-transparent to-transparent" />
+          <div className="absolute -left-24 top-8 -z-10 h-80 w-80 rounded-full bg-brand-400/25 blur-[110px]" />
+          <div className="absolute -right-10 bottom-0 -z-10 h-72 w-72 rounded-full bg-cream-200/20 blur-[110px]" />
 
           <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-28">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-cash-100 px-3 py-1 text-xs font-semibold text-cash-700">
-                ⚡ Sell fast. Feel good about it.
+              <span className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
+                🏡 Sell fast. Feel good about it.
               </span>
               <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
-                Sell your house fast, the <span className="text-brand-300">happier</span> way
+                Sell your house fast, the <span className="text-amber-300">happier</span> way
               </h1>
-              <p className="mt-5 max-w-xl text-lg font-medium text-white">
+              <p className="mt-5 max-w-xl text-lg font-medium text-amber-50">
                 The wholesale marketplace where vetted investors compete for your house, so you get top dollar
                 without lifting a finger. Tell us about your home once, and let vetted cash investors compete to
                 win your deal fast — pushing your guaranteed offer up, never down. No showings, no repairs, no
@@ -90,14 +94,14 @@ export default function Home() {
                 />
                 <button
                   type="submit"
-                  className="whitespace-nowrap rounded-xl bg-brand-600 px-6 py-4 text-base font-semibold text-white shadow-sm hover:bg-brand-700"
+                  className="whitespace-nowrap rounded-xl bg-brand-600 px-6 py-4 text-base font-semibold text-white shadow-lg shadow-brand-700/25 transition hover:bg-brand-700 hover:shadow-brand-600/35"
                 >
                   Get My Cash Offer
                 </button>
               </form>
-              <p className="mt-3 text-sm text-ink-200">Free. No obligation. Offer in as little as 24 hours.</p>
-              <a href="#reviews" className="mt-5 inline-flex items-center gap-2 text-sm text-ink-100 hover:text-white">
-                <span className="text-cash-300" aria-hidden="true">★★★★★</span>
+              <p className="mt-3 text-sm text-amber-100/80">Free. No obligation. Offer in as little as 24 hours.</p>
+              <a href="#reviews" className="mt-5 inline-flex items-center gap-2 text-sm text-amber-50/90 hover:text-white">
+                <span className="text-amber-300" aria-hidden="true">★★★★★</span>
                 <span>See what our sellers and investors are saying ↓</span>
               </a>
             </div>
@@ -130,9 +134,9 @@ export default function Home() {
                   </div>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between rounded-xl border border-brand-100 bg-brand-50 p-4">
+                <div className="mt-5 flex items-center justify-between rounded-xl border border-amber-100 bg-amber-50 p-4">
                   <div>
-                    <p className="text-xs font-semibold text-brand-700">7 investors bidding</p>
+                    <p className="text-xs font-semibold text-amber-700">7 investors bidding</p>
                     <p className="text-xs text-ink-500">Auction ends in 4h 12m</p>
                   </div>
                   <div className="flex -space-x-2">
@@ -221,6 +225,26 @@ export default function Home() {
           </div>
         </section>
 
+        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
+            <Reveal>
+              <span className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
+                A moment worth celebrating
+              </span>
+              <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-ink-900 sm:text-4xl">
+                Real families, handed real keys
+              </h2>
+              <p className="mt-4 text-lg text-ink-600">
+                Behind every offer is a family ready for what&apos;s next — cash in hand, keys passed over, and
+                a fresh start that didn&apos;t take months of showings and stress to get to.
+              </p>
+            </Reveal>
+            <Reveal delay={120} className="overflow-hidden rounded-3xl shadow-xl">
+              <FamilyMoveInIllustration className="h-full w-full" />
+            </Reveal>
+          </div>
+        </section>
+
         <section id="reviews" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <Reveal className="mx-auto max-w-2xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full bg-cash-100 px-3 py-1 text-xs font-semibold text-cash-700">
@@ -246,16 +270,21 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="mt-14 grid grid-cols-1 gap-10 md:grid-cols-3">
-            {steps.map((step, i) => (
-              <Reveal key={step.title} delay={i * 100} className="relative rounded-2xl border border-ink-100 p-8">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
-                  {i + 1}
-                </span>
-                <h3 className="mt-5 text-lg font-bold text-ink-900">{step.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-ink-600">{step.body}</p>
-              </Reveal>
-            ))}
+          <div className="mt-14 grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
+            <Reveal className="overflow-hidden rounded-3xl shadow-xl">
+              <KeyHandoverIllustration className="h-full w-full" />
+            </Reveal>
+            <div className="grid grid-cols-1 gap-8">
+              {steps.map((step, i) => (
+                <Reveal key={step.title} delay={i * 100} className="relative rounded-2xl border border-ink-100 p-8">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
+                    {i + 1}
+                  </span>
+                  <h3 className="mt-5 text-lg font-bold text-ink-900">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-ink-600">{step.body}</p>
+                </Reveal>
+              ))}
+            </div>
           </div>
         </section>
 

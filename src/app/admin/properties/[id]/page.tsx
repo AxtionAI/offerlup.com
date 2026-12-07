@@ -6,6 +6,7 @@ import { StatusPill } from "@/components/StatusPill";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { PropertyEnrichmentPanel, type PropertyEnrichmentData } from "@/components/PropertyEnrichmentPanel";
+import { estimateRehabCost } from "@/lib/offer";
 
 function money(n: number | null | undefined) {
   if (n === null || n === undefined) return "—";
@@ -48,6 +49,7 @@ export default function AdminPropertyPage({ params }: { params: Promise<{ id: st
   const [arv, setArv] = useState("");
   const [rehab, setRehab] = useState("");
   const [zillow, setZillow] = useState("");
+  const [cashOffer, setCashOffer] = useState("");
   const [durationHours, setDurationHours] = useState("48");
   const [startingBidOverride, setStartingBidOverride] = useState("");
   const [busy, setBusy] = useState(false);
@@ -57,10 +59,26 @@ export default function AdminPropertyPage({ params }: { params: Promise<{ id: st
     const res = await fetch(`/api/properties/${id}`);
     if (res.ok) {
       const data = await res.json();
-      setProperty(data.property);
-      setZillow(String(data.property.zillowEstimate ?? ""));
-      if (data.property.afterRepairValue) setArv(String(data.property.afterRepairValue));
-      if (data.property.rehabCost) setRehab(String(data.property.rehabCost));
+      const p = data.property;
+      setProperty(p);
+      setZillow(String(p.zillowEstimate ?? ""));
+
+      const marketValueProxy =
+        p.enrichment?.status === "MATCHED"
+          ? p.enrichment.data?.valuation?.estimatedValue ?? p.enrichment.data?.assessment?.totalMarketValue ?? p.zillowEstimate
+          : p.zillowEstimate;
+
+      if (p.afterRepairValue) {
+        setArv(String(p.afterRepairValue));
+      } else if (marketValueProxy) {
+        setArv(String(Math.round(marketValueProxy)));
+      }
+
+      if (p.rehabCost) {
+        setRehab(String(p.rehabCost));
+      } else if (marketValueProxy) {
+        setRehab(String(estimateRehabCost(marketValueProxy, p.condition)));
+      }
     }
   }
   useEffect(() => {
@@ -81,6 +99,25 @@ export default function AdminPropertyPage({ params }: { params: Promise<{ id: st
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ afterRepairValue: arv, rehabCost: rehab, zillowEstimate: zillow }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitCashOffer() {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/properties/${id}/review`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cashOffer }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
@@ -186,10 +223,16 @@ export default function AdminPropertyPage({ params }: { params: Promise<{ id: st
                 <label className="block">
                   <span className="mb-1.5 block text-sm font-medium text-ink-700">After Repair Value</span>
                   <input value={arv} onChange={(e) => setArv(e.target.value)} type="number" className="w-full rounded-lg border border-ink-200 px-3 py-2 text-sm" />
+                  {!property.afterRepairValue && (
+                    <span className="mt-1 block text-xs text-ink-400">Pre-filled from BatchData&apos;s estimated value — verify before approving.</span>
+                  )}
                 </label>
                 <label className="block">
                   <span className="mb-1.5 block text-sm font-medium text-ink-700">Rehab Cost</span>
                   <input value={rehab} onChange={(e) => setRehab(e.target.value)} type="number" className="w-full rounded-lg border border-ink-200 px-3 py-2 text-sm" />
+                  {!property.rehabCost && (
+                    <span className="mt-1 block text-xs text-ink-400">Estimated from condition &amp; market value — verify before approving.</span>
+                  )}
                 </label>
                 <label className="block">
                   <span className="mb-1.5 block text-sm font-medium text-ink-700">Zillow Estimate</span>
@@ -222,6 +265,34 @@ export default function AdminPropertyPage({ params }: { params: Promise<{ id: st
                   Reject
                 </ConfirmButton>
               </div>
+            </div>
+          )}
+
+          {(property.status === "SUBMITTED" || property.status === "UNDER_REVIEW") && (
+            <div className="rounded-2xl border border-cash-200 bg-cash-50 p-6">
+              <h2 className="font-bold text-ink-900">Straight Cash Offer</h2>
+              <p className="mt-1 text-sm text-ink-500">
+                Skip the ARV/rehab formula and set a fixed guaranteed offer directly — no ARV or rehab cost needed.
+              </p>
+              <div className="mt-4 max-w-xs">
+                <label className="block">
+                  <span className="mb-1.5 block text-sm font-medium text-ink-700">Cash Offer Amount</span>
+                  <input
+                    value={cashOffer}
+                    onChange={(e) => setCashOffer(e.target.value)}
+                    type="number"
+                    placeholder="e.g. 425000"
+                    className="w-full rounded-lg border border-ink-200 px-3 py-2 text-sm"
+                  />
+                </label>
+              </div>
+              <button
+                onClick={submitCashOffer}
+                disabled={busy || !cashOffer}
+                className="mt-4 rounded-xl bg-cash-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-cash-700 disabled:opacity-60"
+              >
+                Buy Now
+              </button>
             </div>
           )}
 
@@ -311,6 +382,12 @@ export default function AdminPropertyPage({ params }: { params: Promise<{ id: st
               {property.awardedInvestor && (
                 <p className="mt-1 text-xs text-ink-500">Awarded to {property.awardedInvestor.fullName}</p>
               )}
+              <Link
+                href={`/admin/documents/new?propertyId=${property.id}&type=ASSIGNMENT_CONTRACT`}
+                className="mt-4 block rounded-xl bg-violet-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-violet-700"
+              >
+                Create Assignment Contract
+              </Link>
             </div>
           )}
         </div>

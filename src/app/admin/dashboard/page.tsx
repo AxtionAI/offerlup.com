@@ -74,7 +74,21 @@ export default async function AdminDashboard() {
         </div>
       )}
 
-      <AdminPipelineTable properties={properties} />
+      <AdminPipelineTable
+        properties={properties.map((p) => ({
+          id: p.id,
+          addressLine1: p.addressLine1,
+          city: p.city,
+          state: p.state,
+          zip: p.zip,
+          status: p.status,
+          offerPrice: p.offerPrice,
+          createdAt: p.createdAt.toISOString(),
+          seller: { fullName: p.seller.fullName, email: p.seller.email },
+          sourceChannel: p.sourceChannel,
+          _count: p._count,
+        }))}
+      />
     </div>
   );
 }

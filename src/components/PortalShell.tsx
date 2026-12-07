@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { NotificationBell } from "./NotificationBell";
 import { LogoutButton } from "./LogoutButton";
+import { BrandLogo } from "./BrandLogo";
 
 export type NavItem = { href: string; label: string; icon: React.ReactNode };
 
@@ -19,12 +20,9 @@ export function PortalShell({
     <div className="flex min-h-screen bg-ink-50">
       <aside className="hidden w-64 shrink-0 flex-col bg-ink-950 lg:flex">
         <div className="flex h-16 items-center gap-2 px-6">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white">
-            OL
-          </span>
           <div>
-            <div className="text-sm font-extrabold tracking-tight text-white">OfferLup</div>
-            <div className="text-[11px] text-ink-400">{portalLabel}</div>
+            <BrandLogo onDark className="h-7 w-auto" />
+            <div className="mt-0.5 text-[11px] text-ink-400">{portalLabel}</div>
           </div>
         </div>
         <nav className="mt-4 flex-1 space-y-1 px-3">

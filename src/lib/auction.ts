@@ -1,5 +1,7 @@
+import { after } from "next/server";
 import { prisma } from "./prisma";
 import { calculateInvestorCost } from "./offer";
+import { createNotification, dispatchExternalChannels, type NotifyInput } from "./notify";
 
 /**
  * This demo has no background worker, so an auction's end is settled lazily:
@@ -32,18 +34,21 @@ export async function settleAuction(propertyId: string) {
       where: { id: propertyId },
       data: { status: "AUCTION_ENDED" },
     });
-    await prisma.notification.create({
-      data: {
-        userId: property.sellerId,
-        title: "Your auction ended with no bids",
-        body: `${property.addressLine1} didn't receive investor bids this round. Our team will reach out about next steps.`,
-        link: `/seller/properties/${property.id}`,
-      },
-    });
+    const notifyInput: NotifyInput = {
+      userId: property.sellerId,
+      category: "STAGE_UPDATE",
+      title: "Your auction ended with no bids",
+      body: `${property.addressLine1} didn't receive investor bids this round. Our team will reach out about next steps.`,
+      link: `/seller/properties/${property.id}`,
+      whatsapp: { template: "offerlup_stage_update", params: [property.addressLine1, "ended with no bids"] },
+    };
+    await createNotification(prisma, notifyInput);
+    after(() => dispatchExternalChannels(notifyInput));
     return updated;
   }
 
   const { platformFee } = calculateInvestorCost(topBid.amount);
+  const notifyInputs: NotifyInput[] = [];
 
   const updated = await prisma.$transaction(async (tx) => {
     await tx.bid.update({ where: { id: topBid.id }, data: { status: "WON" } });
@@ -62,41 +67,55 @@ export async function settleAuction(propertyId: string) {
       },
     });
 
-    await tx.notification.create({
-      data: {
-        userId: topBid.investorId,
-        title: "You won the auction!",
-        body: `Your bid of $${topBid.amount.toLocaleString()} won ${property.addressLine1}. A 6% platform fee ($${platformFee.toLocaleString()}) applies at closing.`,
-        link: `/investor/auctions/${property.id}`,
+    const wonInput: NotifyInput = {
+      userId: topBid.investorId,
+      category: "AUCTION_WON",
+      title: "You won the auction!",
+      body: `Your bid of $${topBid.amount.toLocaleString()} won ${property.addressLine1}. A 6% platform fee ($${platformFee.toLocaleString()}) applies at closing.`,
+      link: `/investor/auctions/${property.id}`,
+      whatsapp: {
+        template: "offerlup_auction_won",
+        params: [property.addressLine1, topBid.amount.toLocaleString()],
       },
-    });
+    };
+    await createNotification(tx, wonInput);
+    notifyInputs.push(wonInput);
 
     const losers = await tx.bid.findMany({
       where: { propertyId, id: { not: topBid.id } },
       distinct: ["investorId"],
     });
     for (const loser of losers) {
-      await tx.notification.create({
-        data: {
-          userId: loser.investorId,
-          title: "Auction closed — you were outbid",
-          body: `${property.addressLine1} sold for $${topBid.amount.toLocaleString()}. Keep an eye out for new matches.`,
-          link: `/investor/auctions/${property.id}`,
+      const lostInput: NotifyInput = {
+        userId: loser.investorId,
+        category: "AUCTION_LOST",
+        title: "Auction closed — you were outbid",
+        body: `${property.addressLine1} sold for $${topBid.amount.toLocaleString()}. Keep an eye out for new matches.`,
+        link: `/investor/auctions/${property.id}`,
+        whatsapp: {
+          template: "offerlup_auction_lost",
+          params: [property.addressLine1, topBid.amount.toLocaleString()],
         },
-      });
+      };
+      await createNotification(tx, lostInput);
+      notifyInputs.push(lostInput);
     }
 
-    await tx.notification.create({
-      data: {
-        userId: property.sellerId,
-        title: "Your property was awarded!",
-        body: `An investor won the auction for ${property.addressLine1}. Your guaranteed offer of $${(property.offerPrice ?? 0).toLocaleString()} stays the same.`,
-        link: `/seller/properties/${property.id}`,
-      },
-    });
+    const sellerInput: NotifyInput = {
+      userId: property.sellerId,
+      category: "STAGE_UPDATE",
+      title: "Your property was awarded!",
+      body: `An investor won the auction for ${property.addressLine1}. Your guaranteed offer of $${(property.offerPrice ?? 0).toLocaleString()} stays the same.`,
+      link: `/seller/properties/${property.id}`,
+      whatsapp: { template: "offerlup_stage_update", params: [property.addressLine1, "awarded to an investor"] },
+    };
+    await createNotification(tx, sellerInput);
+    notifyInputs.push(sellerInput);
 
     return prop;
   });
+
+  after(() => Promise.allSettled(notifyInputs.map((input) => dispatchExternalChannels(input))));
 
   return updated;
 }
