@@ -5,6 +5,8 @@ import { PublicFooter } from "@/components/PublicFooter";
 import { PropertyShowcase } from "@/components/PropertyShowcase";
 import { KeyHandoverIllustration } from "@/components/illustrations/KeyHandoverIllustration";
 import { FamilyMoveInIllustration } from "@/components/illustrations/FamilyMoveInIllustration";
+import { SoldHomeIllustration } from "@/components/illustrations/SoldHomeIllustration";
+import { AuctionIllustration } from "@/components/illustrations/AuctionIllustration";
 import { Testimonials } from "@/components/Testimonials";
 import { Reveal } from "@/components/Reveal";
 
@@ -138,8 +140,8 @@ export default function Home() {
               >
                 <div className="relative h-48 w-full overflow-hidden">
                   <Image
-                    src="/images/seller-new-keys.jpg"
-                    alt="Happy couple holding keys to their new home"
+                    src="/images/hero-key-handover.jpg"
+                    alt="A seller handing over the house keys in front of a sold home"
                     fill
                     sizes="(min-width: 640px) 50vw, 100vw"
                     className="object-cover brightness-110 saturate-110 transition duration-500 group-hover:scale-110 group-hover:brightness-125"
@@ -282,13 +284,7 @@ export default function Home() {
         <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
             <Reveal className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl shadow-xl">
-              <Image
-                src="/images/seller-new-keys.jpg"
-                alt="Happy couple moving into their new home after selling"
-                fill
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="animate-kenburns object-cover brightness-110 saturate-110"
-              />
+              <SoldHomeIllustration className="h-full w-full" />
             </Reveal>
             <div>
               <h2 className="text-3xl font-extrabold tracking-tight text-ink-900 sm:text-4xl">
@@ -395,13 +391,7 @@ export default function Home() {
               </div>
             </div>
             <Reveal className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-xl">
-              <Image
-                src="/images/investor-closing-deal.jpg"
-                alt="Investors closing on a matched deal"
-                fill
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="animate-kenburns object-cover brightness-110 saturate-110"
-              />
+              <AuctionIllustration className="h-full w-full" />
             </Reveal>
           </div>
         </section>

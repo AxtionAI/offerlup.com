@@ -39,7 +39,7 @@ export function AuctionIllustration({ className }: { className?: string }) {
         <path d="M-4 0 L17 -14 L38 0" stroke="var(--color-ink-500)" strokeWidth="2" fill="none" />
       </g>
       <text x="140" y="334" fontSize="13" fill="var(--color-ink-400)">
-        118 Cactus Wren Rd · 3 bidders competing
+        Example deal · investors bidding
       </text>
     </svg>
   );
