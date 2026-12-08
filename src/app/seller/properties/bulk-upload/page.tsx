@@ -75,7 +75,7 @@ const FIELDS: FieldConfig[] = [
     key: "zillowEstimate",
     label: "Estimated Market Value",
     required: true,
-    hint: "Your own estimate (e.g. Zillow Zestimate)",
+    hint: "Current market value estimate",
     group: "Value & Sale Info (optional)",
     synonyms: ["zillow estimate", "zestimate", "estimated value", "market value", "value"],
   },

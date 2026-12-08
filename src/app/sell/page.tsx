@@ -555,7 +555,7 @@ export default function SellPage() {
                           ? "We couldn't find a match for this address — enter your best estimate."
                           : lookupStatus === "ERROR" || lookupStatus === "NOT_CONFIGURED"
                             ? "We couldn't pull a value automatically — enter your best estimate."
-                            : "An estimate is fine — pull it from Zillow, Redfin, or your own sense of the market."}
+                            : "An estimate is fine — your best sense of what the home is worth today."}
                       </span>
                       {manualOverride && lookupValue != null && (
                         <button

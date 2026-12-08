@@ -184,7 +184,7 @@ export default async function SellerPropertyDetail({ params }: { params: Promise
             <p className="mt-1 text-3xl font-extrabold text-ink-900">{formatCurrency(property.offerPrice)}</p>
             {property.offerPrice ? (
               <p className="mt-2 text-xs text-ink-500">
-                Calculated as the lower of (ARV − rehab cost) and (80% of Zillow Estimate), guaranteed regardless
+                Calculated as the lower of (ARV − rehab cost) and (80% of Estimated Value), guaranteed regardless
                 of auction outcome.
               </p>
             ) : (
@@ -202,7 +202,7 @@ export default async function SellerPropertyDetail({ params }: { params: Promise
           <div className="rounded-2xl border border-ink-100 bg-white p-6 text-sm">
             <h3 className="font-bold text-ink-900">Submission Summary</h3>
             <dl className="mt-3 space-y-2">
-              <Row label="Zillow Estimate" value={formatCurrency(property.zillowEstimate)} />
+              <Row label="Estimated Value"value={formatCurrency(property.zillowEstimate)} />
               <Row label="After Repair Value" value={formatCurrency(property.afterRepairValue)} />
               <Row label="Est. Rehab Cost" value={formatCurrency(property.rehabCost)} />
               <Row label="Submitted" value={property.createdAt.toLocaleDateString()} />

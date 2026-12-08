@@ -121,8 +121,8 @@ export default function Home() {
 
                 <div className="mt-6 space-y-3 rounded-xl bg-ink-50 p-4">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-ink-500">Zillow Estimate</span>
-                    <span className="font-semibold text-ink-900">$398,500</span>
+                    <span className="text-ink-500">Estimated Value</span>
+                    <span className="font-semibold text-ink-900">$390,000</span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-ink-500">After Repair Value</span>
@@ -131,6 +131,16 @@ export default function Home() {
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-ink-500">Estimated Rehab</span>
                     <span className="font-semibold text-ink-900">− $62,000</span>
+                  </div>
+                  <div className="space-y-1.5 border-t border-ink-200 pt-3 text-xs">
+                    <div className="flex items-center justify-between text-ink-500">
+                      <span>ARV − rehab</span>
+                      <span>$348,000</span>
+                    </div>
+                    <div className="flex items-center justify-between font-semibold text-cash-700">
+                      <span>80% of estimated value (lower)</span>
+                      <span>$312,000</span>
+                    </div>
                   </div>
                 </div>
 
@@ -353,7 +363,7 @@ export default function Home() {
                   </div>
                   <div>
                     <dt className="font-semibold text-white">Option B — Market Safeguard</dt>
-                    <dd className="text-ink-300">80% of your home&apos;s Zillow Estimate (a 20% market discount cap)</dd>
+                    <dd className="text-ink-300">80% of your home&apos;s estimated value from public property records (a 20% market discount cap)</dd>
                   </div>
                 </dl>
               </div>
@@ -374,12 +384,16 @@ export default function Home() {
                     <span>$348,000</span>
                   </div>
                   <div className="flex justify-between pt-4 text-ink-300">
-                    <span>Zillow Estimate × 80%</span>
-                    <span className="text-white">$318,800</span>
+                    <span>Estimated Value</span>
+                    <span className="text-white">$390,000</span>
+                  </div>
+                  <div className="flex justify-between border-t border-ink-700 pt-3 font-semibold text-white">
+                    <span>× 80% = Market Safeguard</span>
+                    <span>$312,000</span>
                   </div>
                   <div className="mt-4 flex justify-between rounded-lg bg-cash-500/10 p-4 text-base font-bold text-cash-400">
-                    <span>Your Guaranteed Offer</span>
-                    <span>$318,800</span>
+                    <span>Your Guaranteed Offer (lower)</span>
+                    <span>$312,000</span>
                   </div>
                 </div>
               </div>

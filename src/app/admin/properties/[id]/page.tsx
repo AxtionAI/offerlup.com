@@ -61,12 +61,16 @@ export default function AdminPropertyPage({ params }: { params: Promise<{ id: st
       const data = await res.json();
       const p = data.property;
       setProperty(p);
-      setZillow(String(p.zillowEstimate ?? ""));
 
       const marketValueProxy =
         p.enrichment?.status === "MATCHED"
           ? p.enrichment.data?.valuation?.estimatedValue ?? p.enrichment.data?.assessment?.totalMarketValue ?? p.zillowEstimate
           : p.zillowEstimate;
+
+      // Before review, the estimated value comes from the property-records data; once
+      // reviewed, show the value admin saved.
+      const estimatedValue = p.afterRepairValue ? p.zillowEstimate : marketValueProxy;
+      setZillow(estimatedValue ? String(Math.round(estimatedValue)) : "");
 
       if (p.afterRepairValue) {
         setArv(String(p.afterRepairValue));
@@ -235,7 +239,7 @@ export default function AdminPropertyPage({ params }: { params: Promise<{ id: st
                   )}
                 </label>
                 <label className="block">
-                  <span className="mb-1.5 block text-sm font-medium text-ink-700">Zillow Estimate</span>
+                  <span className="mb-1.5 block text-sm font-medium text-ink-700">Estimated Value</span>
                   <input value={zillow} onChange={(e) => setZillow(e.target.value)} type="number" className="w-full rounded-lg border border-ink-200 px-3 py-2 text-sm" />
                 </label>
               </div>
@@ -243,7 +247,7 @@ export default function AdminPropertyPage({ params }: { params: Promise<{ id: st
               {previewOffer !== null && (
                 <div className="mt-4 rounded-xl bg-cash-50 p-4 text-sm">
                   <div className="flex justify-between text-ink-600"><span>Flip math (ARV − rehab)</span><span>{money(previewFlip)}</span></div>
-                  <div className="flex justify-between text-ink-600"><span>80% of Zillow Estimate</span><span>{money(previewZillowDiscount)}</span></div>
+                  <div className="flex justify-between text-ink-600"><span>80% of Estimated Value</span><span>{money(previewZillowDiscount)}</span></div>
                   <div className="mt-2 flex justify-between border-t border-cash-200 pt-2 text-base font-bold text-cash-700">
                     <span>Guaranteed Offer</span><span>{money(previewOffer)}</span>
                   </div>
