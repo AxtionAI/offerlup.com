@@ -3,7 +3,6 @@ import Link from "next/link";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
 import { PropertyShowcase } from "@/components/PropertyShowcase";
-import { PropertyPlaceholder } from "@/components/illustrations/PropertyPlaceholder";
 import { KeyHandoverIllustration } from "@/components/illustrations/KeyHandoverIllustration";
 import { FamilyMoveInIllustration } from "@/components/illustrations/FamilyMoveInIllustration";
 import { Testimonials } from "@/components/Testimonials";
@@ -57,111 +56,75 @@ export default function Home() {
     <>
       <PublicHeader />
       <main className="flex-1">
-        <section className="relative isolate overflow-hidden">
-          <Image
-            src="/images/hero-key-handover.jpg"
-            alt="A seller handing over the house keys to a real estate agent in front of a sold home"
-            fill
-            priority
-            sizes="100vw"
-            className="-z-10 animate-kenburns object-cover object-[center_30%] brightness-110 saturate-110"
-          />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-br from-navy-900/70 via-navy-800/35 to-brand-700/10" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-600/20 via-transparent to-transparent" />
-          <div className="absolute -left-24 top-8 -z-10 h-80 w-80 rounded-full bg-brand-400/25 blur-[110px]" />
-          <div className="absolute -right-10 bottom-0 -z-10 h-72 w-72 rounded-full bg-cream-200/20 blur-[110px]" />
+        <section className="relative overflow-hidden bg-[#FBF6EE]">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 pb-14 pt-4 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:px-8 lg:pb-24 lg:pt-10">
+            <div className="relative order-first mx-auto w-full max-w-md lg:order-last lg:h-[600px] lg:max-w-none">
+              <div className="relative h-64 overflow-hidden rounded-b-[22px] rounded-t-[180px] sm:h-80 lg:absolute lg:right-10 lg:top-2.5 lg:h-[580px] lg:w-[470px] lg:rounded-b-[28px] lg:rounded-t-[235px]">
+                <Image
+                  src="/images/seller-new-keys.jpg"
+                  alt="A happy couple holding up the keys to their new home"
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 470px, 100vw"
+                  className="object-cover"
+                />
+              </div>
 
-          <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-28">
+              <div className="absolute left-2.5 top-[110px] hidden items-center gap-2.5 rounded-[14px] bg-white px-4 py-3 text-sm font-semibold text-[#10172E] shadow-[0_14px_34px_rgba(16,23,46,0.16)] lg:flex">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DDF5E8] text-[#11683F]" aria-hidden="true">
+                  ✓
+                </span>
+                Offer in as little as 24 hours
+              </div>
+              <div className="absolute right-0 top-[300px] hidden items-center gap-2.5 rounded-[14px] bg-white px-4 py-3 text-sm font-semibold text-[#10172E] shadow-[0_14px_34px_rgba(16,23,46,0.16)] lg:flex">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FDE7DC] text-[#B8461A]" aria-hidden="true">
+                  ✓
+                </span>
+                Close in 7–11 days
+              </div>
+              <div className="absolute -bottom-5 left-3 rounded-xl bg-white px-4 py-2.5 shadow-[0_14px_34px_rgba(16,23,46,0.16)] lg:bottom-10 lg:left-8 lg:px-5 lg:py-4">
+                <p className="text-[11px] tracking-[0.08em] text-[#6B7391] lg:text-xs">EXAMPLE GUARANTEED OFFER</p>
+                <p className="font-display text-2xl text-[#142A70] lg:text-3xl">$312,000</p>
+              </div>
+            </div>
+
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
-                🏡 Sell fast. Feel good about it.
-              </span>
-              <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
-                Sell your house fast, the <span className="text-amber-300">happier</span> way
+              <p className="text-xs font-bold tracking-[0.14em] text-[#B8461A] lg:text-[13px]">REAL ESTATE MARKETPLACE</p>
+              <h1 className="mt-3 font-display text-4xl font-semibold leading-[1.05] tracking-[-0.01em] text-[#142A70] sm:text-5xl lg:mt-4 lg:text-[64px]">
+                Selling your home should feel like <em className="text-[#D9531E]">good news.</em>
               </h1>
-              <p className="mt-5 max-w-xl text-lg font-medium text-amber-50">
-                The wholesale marketplace where vetted investors compete for your house, so you get top dollar
-                without lifting a finger. Tell us about your home once, and let vetted cash investors compete to
-                win your deal fast — pushing your guaranteed offer up, never down. No showings, no repairs, no
-                commissions, no stress.
+              <p className="mt-4 max-w-[540px] text-base leading-relaxed text-[#3B4460] lg:mt-5 lg:text-[19px]">
+                Get a guaranteed cash offer, then let vetted investors compete for your home. No repairs, no
+                showings, no commissions.
               </p>
 
-              <form action="/sell" className="mt-8 flex max-w-xl flex-col gap-3 sm:flex-row">
+              <form
+                action="/sell"
+                className="mt-6 flex max-w-[600px] flex-col gap-2 sm:flex-row sm:gap-0 sm:rounded-full sm:bg-white sm:p-1.5 sm:shadow-[0_10px_30px_rgba(16,23,46,0.10)] lg:mt-8"
+              >
+                <label htmlFor="hero-address" className="sr-only">
+                  Property address
+                </label>
                 <input
+                  id="hero-address"
                   type="text"
                   placeholder="Enter your property address"
-                  className="w-full rounded-xl border border-ink-200 bg-white px-5 py-4 text-base text-ink-900 shadow-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+                  className="h-14 w-full rounded-full border border-[#E3DCCF] bg-white px-5 text-base text-[#10172E] outline-none focus:border-[#203D9E] focus:ring-2 focus:ring-[#203D9E]/15 sm:h-auto sm:border-0 sm:bg-transparent sm:focus:ring-0 lg:text-[17px]"
                 />
                 <button
                   type="submit"
-                  className="whitespace-nowrap rounded-xl bg-brand-600 px-6 py-4 text-base font-semibold text-white shadow-lg shadow-brand-700/25 transition hover:bg-brand-700 hover:shadow-brand-600/35"
+                  className="h-14 whitespace-nowrap rounded-full bg-[#E2531F] px-7 text-lg font-bold text-white transition hover:bg-[#C8451A] lg:text-[17px]"
                 >
-                  Get My Cash Offer
+                  Get my offer
                 </button>
               </form>
-              <p className="mt-3 text-sm text-amber-100/80">Free. No obligation. Offer in as little as 24 hours.</p>
-              <a href="#reviews" className="mt-5 inline-flex items-center gap-2 text-sm text-amber-50/90 hover:text-white">
-                <span className="text-amber-300" aria-hidden="true">★★★★★</span>
+              <p className="mt-3 text-sm text-[#4A5370]">Free. No obligation. Offer in as little as 24 hours.</p>
+              <a href="#reviews" className="mt-4 inline-flex items-center gap-3 text-[15px] text-[#3B4460] hover:text-[#142A70]">
+                <span className="text-lg tracking-[2px] text-[#E2A21F]" aria-hidden="true">
+                  ★★★★★
+                </span>
                 <span>See what our sellers and investors are saying ↓</span>
               </a>
-            </div>
-
-            <div className="relative animate-float">
-              <div className="overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-2xl">
-                <PropertyPlaceholder seed="homepage-hero" className="h-40 w-full" />
-                <div className="p-6">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-ink-500">Your Guaranteed Offer</span>
-                  <span className="rounded-full bg-cash-100 px-2.5 py-1 text-xs font-bold text-cash-700">
-                    LIVE AUCTION
-                  </span>
-                </div>
-                <div className="mt-3 text-4xl font-extrabold text-ink-900">$312,000</div>
-                <p className="mt-1 text-sm text-ink-500">412 Maple Street, Phoenix, AZ</p>
-
-                <div className="mt-6 space-y-3 rounded-xl bg-ink-50 p-4">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-ink-500">Estimated Value</span>
-                    <span className="font-semibold text-ink-900">$390,000</span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-ink-500">After Repair Value</span>
-                    <span className="font-semibold text-ink-900">$410,000</span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-ink-500">Estimated Rehab</span>
-                    <span className="font-semibold text-ink-900">− $62,000</span>
-                  </div>
-                  <div className="space-y-1.5 border-t border-ink-200 pt-3 text-xs">
-                    <div className="flex items-center justify-between text-ink-500">
-                      <span>ARV − rehab</span>
-                      <span>$348,000</span>
-                    </div>
-                    <div className="flex items-center justify-between font-semibold text-cash-700">
-                      <span>80% of estimated value (lower)</span>
-                      <span>$312,000</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-5 flex items-center justify-between rounded-xl border border-amber-100 bg-amber-50 p-4">
-                  <div>
-                    <p className="text-xs font-semibold text-amber-700">7 investors bidding</p>
-                    <p className="text-xs text-ink-500">Auction ends in 4h 12m</p>
-                  </div>
-                  <div className="flex -space-x-2">
-                    {["JD", "MK", "RT", "+4"].map((i) => (
-                      <span
-                        key={i}
-                        className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-ink-800 text-[10px] font-bold text-white"
-                      >
-                        {i}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                </div>
-              </div>
             </div>
           </div>
         </section>

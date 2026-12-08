@@ -11,6 +11,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
 
   /* Bright orange, matched to the logo's "Buys"-style accent color — this is
      the dominant action color (buttons, CTA, logo accent, headings). Kept

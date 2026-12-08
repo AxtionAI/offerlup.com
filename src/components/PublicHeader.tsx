@@ -15,45 +15,48 @@ export async function PublicHeader() {
       : null;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink-100 bg-cream-50/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 bg-[#FBF6EE]/95 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:h-20 lg:px-8">
         <Link href="/" className="flex items-center gap-2">
-          <BrandLogo className="h-9 w-auto" priority />
+          <BrandLogo className="h-8 w-auto lg:h-10" priority />
         </Link>
 
-        <nav className="hidden items-center gap-8 text-sm font-medium text-ink-600 md:flex">
-          <Link href="/sell" className="hover:text-ink-900">
-            Sell Your House
+        <nav className="hidden items-center gap-8 text-[15px] font-medium text-[#10172E] md:flex">
+          <Link href="/#how-it-works" className="hover:text-[#203D9E]">
+            How it works
           </Link>
-          <Link href="/investors" className="hover:text-ink-900">
-            For Investors
+          <Link href="/compare" className="hover:text-[#203D9E]">
+            Cash vs. retail
           </Link>
-          <Link href="/compare" className="hover:text-ink-900">
-            Cash vs. Retail
+          <Link href="/#reviews" className="hover:text-[#203D9E]">
+            Reviews
           </Link>
-          <Link href="/#how-it-works" className="hover:text-ink-900">
-            How It Works
+          <Link href="/investors" className="hover:text-[#203D9E]">
+            For investors
           </Link>
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-5">
           {dashboardHref ? (
             <Link
               href={dashboardHref}
-              className="rounded-full bg-ink-900 px-4 py-2 text-sm font-semibold text-white hover:bg-ink-800"
+              className="rounded-full bg-[#203D9E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#142A70]"
             >
               Dashboard
             </Link>
           ) : (
             <>
-              <Link href="/login" className="hidden text-sm font-semibold text-ink-700 hover:text-ink-900 sm:block">
+              <Link
+                href="/login"
+                className="hidden text-[15px] font-semibold text-[#203D9E] hover:text-[#142A70] sm:block"
+              >
                 Log in
               </Link>
               <Link
                 href="/sell"
-                className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700"
+                className="rounded-full border-2 border-[#203D9E] px-4 py-2 text-sm font-bold text-[#203D9E] transition hover:bg-[#203D9E] hover:text-white lg:px-5 lg:py-2.5 lg:text-[15px]"
               >
-                Get My Cash Offer
+                Get my cash offer
               </Link>
             </>
           )}
