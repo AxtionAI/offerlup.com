@@ -1,6 +1,6 @@
 import { after } from "next/server";
 import { prisma } from "./prisma";
-import { calculateInvestorCost } from "./offer";
+import { splitWinningBid } from "./offer";
 import { createNotification, dispatchExternalChannels, type NotifyInput } from "./notify";
 
 /**
@@ -47,7 +47,7 @@ export async function settleAuction(propertyId: string) {
     return updated;
   }
 
-  const { platformFee } = calculateInvestorCost(topBid.amount);
+  const { sellerPayout, platformFee } = splitWinningBid(topBid.amount, property.offerPrice);
   const notifyInputs: NotifyInput[] = [];
 
   const updated = await prisma.$transaction(async (tx) => {
@@ -71,7 +71,7 @@ export async function settleAuction(propertyId: string) {
       userId: topBid.investorId,
       category: "AUCTION_WON",
       title: "You won the auction!",
-      body: `Your bid of $${topBid.amount.toLocaleString()} won ${property.addressLine1}. A 6% platform fee ($${platformFee.toLocaleString()}) applies at closing.`,
+      body: `Your bid of $${topBid.amount.toLocaleString()} won ${property.addressLine1}. It's all-in: $${sellerPayout.toLocaleString()} goes to the seller at closing and $${platformFee.toLocaleString()} is OfferLup's 6% marketing fee. We'll send you a short buyer fee agreement to sign; once your 6% deposit is in OfferLup's escrow (due within 2 business days), we'll connect you with the seller and send the purchase contract. The deposit is refunded if the deal doesn't close.`,
       link: `/investor/auctions/${property.id}`,
       whatsapp: {
         template: "offerlup_auction_won",
@@ -105,7 +105,11 @@ export async function settleAuction(propertyId: string) {
       userId: property.sellerId,
       category: "STAGE_UPDATE",
       title: "Your property was awarded!",
-      body: `An investor won the auction for ${property.addressLine1}. Your guaranteed offer of $${(property.offerPrice ?? 0).toLocaleString()} stays the same.`,
+      body: `An investor won the auction for ${property.addressLine1}. Your payout is $${sellerPayout.toLocaleString()}${
+        property.offerPrice && sellerPayout > property.offerPrice
+          ? `, up from your guaranteed offer of $${property.offerPrice.toLocaleString()}`
+          : ""
+      }.`,
       link: `/seller/properties/${property.id}`,
       whatsapp: { template: "offerlup_stage_update", params: [property.addressLine1, "awarded to an investor"] },
     };

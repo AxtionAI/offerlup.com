@@ -9,6 +9,7 @@ import { SoldHomeIllustration } from "@/components/illustrations/SoldHomeIllustr
 import { AuctionIllustration } from "@/components/illustrations/AuctionIllustration";
 import { Testimonials } from "@/components/Testimonials";
 import { Reveal } from "@/components/Reveal";
+import { HeroAddressForm } from "@/components/HeroAddressForm";
 
 const steps = [
   {
@@ -49,7 +50,7 @@ const investorSteps = [
   {
     title: "Win in a live auction",
     body:
-      "Bid against other verified investors in a transparent, ascending auction. You only pay the 6% platform fee if you win.",
+      "Bid against other verified investors in a transparent, ascending auction. OfferLup's 6% marketing fee is built into your bid and only owed if you win.",
   },
 ];
 
@@ -100,26 +101,7 @@ export default function Home() {
                 showings, no commissions.
               </p>
 
-              <form
-                action="/sell"
-                className="mt-6 flex max-w-[600px] flex-col gap-2 sm:flex-row sm:gap-0 sm:rounded-full sm:bg-white sm:p-1.5 sm:shadow-[0_10px_30px_rgba(16,23,46,0.10)] lg:mt-8"
-              >
-                <label htmlFor="hero-address" className="sr-only">
-                  Property address
-                </label>
-                <input
-                  id="hero-address"
-                  type="text"
-                  placeholder="Enter your property address"
-                  className="h-14 w-full rounded-full border border-[#E3DCCF] bg-white px-5 text-base text-[#10172E] outline-none focus:border-[#203D9E] focus:ring-2 focus:ring-[#203D9E]/15 sm:h-auto sm:border-0 sm:bg-transparent sm:focus:ring-0 lg:text-[17px]"
-                />
-                <button
-                  type="submit"
-                  className="h-14 whitespace-nowrap rounded-full bg-[#E2531F] px-7 text-lg font-bold text-white transition hover:bg-[#C8451A] lg:text-[17px]"
-                >
-                  Get my offer
-                </button>
-              </form>
+              <HeroAddressForm />
               <p className="mt-3 text-sm text-[#4A5370]">Free. No obligation. Offer in as little as 24 hours.</p>
               <a href="#reviews" className="mt-4 inline-flex items-center gap-3 text-[15px] text-[#3B4460] hover:text-[#142A70]">
                 <span className="text-lg tracking-[2px] text-[#E2A21F]" aria-hidden="true">

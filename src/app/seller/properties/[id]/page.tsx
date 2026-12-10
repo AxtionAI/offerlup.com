@@ -4,7 +4,7 @@ import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { settleAuctionIfNeeded } from "@/lib/auction";
 import { StatusPill } from "@/components/StatusPill";
-import { formatCurrency } from "@/lib/offer";
+import { formatCurrency, splitWinningBid } from "@/lib/offer";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { photoCategoryOptions } from "@/lib/validation";
 import { PropertyEnrichmentPanel } from "@/components/PropertyEnrichmentPanel";
@@ -34,6 +34,15 @@ export default async function SellerPropertyDetail({ params }: { params: Promise
 
   const stepIndex = Math.max(0, STEPS.indexOf(property.status));
   const isRejected = property.status === "REJECTED";
+
+  // What the seller is paid: the winning bid (or the current top bid while live) minus
+  // OfferLup's 6%, never below the guaranteed offer. Investors' all-in bids aren't shown.
+  const topBidAmount = property.winningBidAmount ?? Math.max(0, ...property.bids.map((b) => b.amount));
+  const currentPayout = property.winningBidAmount != null && property.platformFeeAmount != null
+    ? property.winningBidAmount - property.platformFeeAmount
+    : topBidAmount > 0
+      ? splitWinningBid(topBidAmount, property.offerPrice).sellerPayout
+      : property.offerPrice;
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -144,6 +153,17 @@ export default async function SellerPropertyDetail({ params }: { params: Promise
                 <h2 className="font-bold text-ink-900">Live Investor Auction</h2>
                 <span className="live-pulse h-2.5 w-2.5 rounded-full bg-cash-500" />
               </div>
+              <div className="mt-4 rounded-xl bg-white p-4">
+                <p className="text-xs text-ink-500">Your payout right now</p>
+                <p className="text-2xl font-extrabold text-ink-900">{formatCurrency(currentPayout)}</p>
+                {property.offerPrice && currentPayout && currentPayout > property.offerPrice ? (
+                  <p className="mt-0.5 text-xs font-semibold text-cash-700">
+                    +{formatCurrency(currentPayout - property.offerPrice)} above your guaranteed offer
+                  </p>
+                ) : (
+                  <p className="mt-0.5 text-xs text-ink-500">Your guaranteed offer. Higher bids raise it.</p>
+                )}
+              </div>
               <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
                 <div>
                   <p className="text-xs text-ink-500">Investors bidding</p>
@@ -161,8 +181,8 @@ export default async function SellerPropertyDetail({ params }: { params: Promise
                 </div>
               </div>
               <p className="mt-4 text-xs text-ink-500">
-                Your guaranteed offer stays fixed no matter how high investors bid — competition only works in
-                your favor.
+                Your guaranteed offer is locked in as your minimum. Every higher investor bid raises your
+                payout; OfferLup&apos;s 6% fee is paid by the investor, never by you.
               </p>
             </div>
           )}
@@ -171,8 +191,8 @@ export default async function SellerPropertyDetail({ params }: { params: Promise
             <div className="rounded-2xl border border-violet-100 bg-violet-50 p-6">
               <h2 className="font-bold text-ink-900">🎉 Your property was awarded!</h2>
               <p className="mt-2 text-sm text-ink-600">
-                An investor won the bidding at {formatCurrency(property.winningBidAmount)}. Our closing team will
-                reach out with next steps to finalize the contract.
+                An investor won the bidding. Your payout is {formatCurrency(currentPayout ?? property.offerPrice)}. Our
+                closing team will reach out with next steps to finalize the contract.
               </p>
             </div>
           )}
@@ -184,8 +204,8 @@ export default async function SellerPropertyDetail({ params }: { params: Promise
             <p className="mt-1 text-3xl font-extrabold text-ink-900">{formatCurrency(property.offerPrice)}</p>
             {property.offerPrice ? (
               <p className="mt-2 text-xs text-ink-500">
-                Calculated as the lower of (ARV − rehab cost) and (80% of Estimated Value), guaranteed regardless
-                of auction outcome.
+                Calculated as the lower of (ARV − rehab cost) and (80% of Estimated Value). This is your locked-in
+                minimum: if investors bid higher, you get more.
               </p>
             ) : (
               <p className="mt-2 text-xs text-ink-500">

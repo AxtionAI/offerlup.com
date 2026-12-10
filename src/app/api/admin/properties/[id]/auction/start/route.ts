@@ -2,6 +2,7 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { scoreMatch } from "@/lib/matching";
+import { investorStartingPrice } from "@/lib/offer";
 import { createNotification, dispatchExternalChannels, type NotifyInput } from "@/lib/notify";
 
 const MATCH_NOTIFY_THRESHOLD = 60;
@@ -19,7 +20,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const body = await req.json();
   const durationHours = Number(body.durationHours) || 48;
-  const startingBid = Number(body.startingBid) || Math.round((property.offerPrice ?? 0) * 1.05);
+  // Bidding opens at the seller's guaranteed offer plus OfferLup's 6%. An admin may open
+  // higher, never lower, so the opening bid always covers the seller's locked-in offer.
+  const startingBid = Math.max(Number(body.startingBid) || 0, investorStartingPrice(property.offerPrice ?? 0));
   const minBidIncrement = Number(body.minBidIncrement) || 500;
 
   const auctionStartsAt = new Date();
@@ -41,7 +44,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       userId: property.sellerId,
       category: "STAGE_UPDATE",
       title: "Investors are now bidding on your property",
-      body: `${property.addressLine1} went live to our investor network. Your guaranteed offer stays fixed regardless of the auction outcome.`,
+      body: `${property.addressLine1} went live to our investor network. Your guaranteed offer is locked in, and if investors bid higher, your payout goes up.`,
       link: `/seller/properties/${property.id}`,
       whatsapp: { template: "offerlup_stage_update", params: [property.addressLine1, "live for investor bidding"] },
     },

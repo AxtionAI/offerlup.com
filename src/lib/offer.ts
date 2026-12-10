@@ -7,12 +7,9 @@ import { conditionTiers } from "@/lib/validation";
  *   1) ARV minus the estimated rehab cost (the "flip math" ceiling), and
  *   2) 80% of the Zillow Estimate (a 20% discount, used as a market sanity cap).
  *
- * This fixed number is what the seller is guaranteed to receive if they accept —
- * it never moves once an auction starts. Investors then compete in a blind,
- * ascending auction for the right to acquire the contract. The platform charges
- * the winning investor a 6% fee on top of their winning bid; none of that
- * competition changes what the seller is paid, so the seller has no incentive
- * to negotiate down and investors get full transparency into the deal economics.
+ * This number is the seller's guaranteed minimum, locked in before the auction starts.
+ * Investors then compete in an ascending auction; bids above the opening price raise
+ * the seller's payout (see splitWinningBid below).
  */
 export function calculateOfferPrice(afterRepairValue: number, rehabCost: number, zillowEstimate: number) {
   const flipMathOffer = afterRepairValue - rehabCost;
@@ -63,14 +60,37 @@ export function estimateRehabCost(marketValue: number, condition: string) {
   return Math.round(marketValue * midpointPct);
 }
 
+/**
+ * Auction economics.
+ *
+ * OfferLup markets the seller's home under a seller marketing agreement (the seller pays
+ * nothing) and is compensated by the buyer: a flat 6% fee under a buyer fee & escrow
+ * agreement. Investor bids are all-in prices: the 6% is built into every bid and split out
+ * on the back end. The winning buyer deposits the fee into OfferLup's escrow (refundable if
+ * the deal doesn't close) to get the seller intro and contract, and pays the rest to the
+ * seller at closing.
+ *
+ * - Bidding opens at the seller's guaranteed offer + 6% (investorStartingPrice), and the
+ *   bids API rejects anything below that, so the fee is always a full 6%.
+ * - A bid of X pays the seller X / 1.06 and OfferLup the remainder (6% of the seller's
+ *   price). Higher bids mean a bigger payout for the seller.
+ * - The seller's guaranteed offer (locked in by the purchase agreement) is a floor: the
+ *   seller never receives less than it. This only matters for bids placed before the 6%
+ *   floor was enforced.
+ */
 export const PLATFORM_FEE_RATE = 0.06;
 
-export function calculateInvestorCost(winningBid: number) {
-  const platformFee = Math.round(winningBid * PLATFORM_FEE_RATE);
+export function investorStartingPrice(offerPrice: number) {
+  return Math.round(offerPrice * (1 + PLATFORM_FEE_RATE));
+}
+
+export function splitWinningBid(winningBid: number, offerPrice: number | null | undefined) {
+  const proRataPayout = Math.round(winningBid / (1 + PLATFORM_FEE_RATE));
+  const sellerPayout = Math.min(winningBid, Math.max(offerPrice ?? 0, proRataPayout));
   return {
     winningBid,
-    platformFee,
-    totalDue: winningBid + platformFee,
+    sellerPayout,
+    platformFee: winningBid - sellerPayout,
   };
 }
 

@@ -23,7 +23,7 @@ const features = [
   {
     title: "One flat fee",
     body:
-      "6% of your winning bid, charged only when you win. No subscriptions, no per-lead fees, no hidden costs.",
+      "A flat 6% marketing fee built into every bid, so the price you bid is the price you pay. Only owed when you win: you sign a simple fee agreement with us and deposit the 6% into escrow to get the seller contract. Refunded if the deal doesn't close. No subscriptions, no per-lead fees, no hidden costs.",
   },
 ];
 
@@ -109,8 +109,8 @@ export default function InvestorsPage() {
                 <div className="mt-1 text-sm text-ink-500">your own max bid — never more</div>
               </div>
               <div className="rounded-2xl bg-white p-6 text-center shadow-sm">
-                <div className="text-3xl font-extrabold text-brand-600">+ 6%</div>
-                <div className="mt-1 text-sm text-ink-500">platform fee on winning bids only</div>
+                <div className="text-3xl font-extrabold text-brand-600">6%</div>
+                <div className="mt-1 text-sm text-ink-500">marketing fee, built into your bid</div>
               </div>
               <div className="rounded-2xl bg-white p-6 text-center shadow-sm">
                 <div className="text-3xl font-extrabold text-cash-600">$0</div>

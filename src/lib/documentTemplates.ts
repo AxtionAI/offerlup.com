@@ -2,6 +2,8 @@ import type { DocumentType } from "@prisma/client";
 
 export const documentTypeOptions: { value: DocumentType; label: string }[] = [
   { value: "PURCHASE_AGREEMENT", label: "Purchase Agreement" },
+  { value: "MARKETING_AGREEMENT", label: "Seller Marketing Agreement" },
+  { value: "BUYER_FEE_AGREEMENT", label: "Buyer Fee & Escrow Agreement" },
   { value: "ASSIGNMENT_CONTRACT", label: "Assignment of Contract" },
   { value: "JV_AGREEMENT", label: "Joint Venture Agreement" },
   { value: "NOVATION_AGREEMENT", label: "Novation Agreement" },
@@ -11,6 +13,8 @@ export const documentTypeOptions: { value: DocumentType; label: string }[] = [
 /** Per-type labels for the two primary named parties, shown on the creation form. */
 export const PARTY_LABELS: Record<DocumentType, { a: string; b: string }> = {
   PURCHASE_AGREEMENT: { a: "Seller", b: "Buyer" },
+  MARKETING_AGREEMENT: { a: "Company (OfferLup)", b: "Seller" },
+  BUYER_FEE_AGREEMENT: { a: "Company (OfferLup)", b: "Buyer (winning investor)" },
   ASSIGNMENT_CONTRACT: { a: "Assignor (original buyer)", b: "Assignee (new buyer)" },
   JV_AGREEMENT: { a: "Party A", b: "Party B" },
   NOVATION_AGREEMENT: { a: "Original party (being replaced)", b: "New party" },
@@ -23,7 +27,15 @@ export interface TemplateFields {
   partyAName?: string;
   partyBName?: string;
   purchasePrice?: string;
+  /** Buyer's all-in winning bid (purchase price + OfferLup's 6% marketing fee). */
+  totalPrice?: string;
   assignmentFee?: string;
+  /** OfferLup's 6% fee, paid by the buyer; deposited into escrow (refundable) to get the seller contract. */
+  marketingFee?: string;
+  /** Seller's guaranteed minimum price (the guaranteed offer). */
+  minimumPrice?: string;
+  /** Last day of the seller's marketing period. */
+  termEndDate?: string;
   earnestMoney?: string;
   closingDate?: string;
   profitSplit?: string;
@@ -65,6 +77,72 @@ Property: ${f(t.propertyAddress, "[PROPERTY ADDRESS]")}
 ${f(t.additionalTerms, "")}
 
 By signing below, each party acknowledges they have read, understood, and agree to be bound by the terms of this Agreement.`;
+}
+
+function sellerMarketingAgreementTemplate(t: TemplateFields) {
+  return `SELLER MARKETING AGREEMENT
+
+Effective Date: ${f(t.effectiveDate, "[EFFECTIVE DATE]")}
+
+Company: ${f(t.partyAName, "OfferLup")} ("OfferLup")
+Seller: ${f(t.partyBName, "[SELLER NAME]")} ("Seller")
+Property: ${f(t.propertyAddress, "[PROPERTY ADDRESS]")}
+
+1. ENGAGEMENT. Seller engages OfferLup to market the Property to OfferLup's network of verified real estate investors through OfferLup's online marketplace, including a competitive, ascending-bid auction (the "Services").
+
+2. MINIMUM PRICE. Seller's guaranteed minimum price for the Property is ${f(t.minimumPrice, "[GUARANTEED MINIMUM PRICE]")} (the "Minimum Price"). OfferLup will not present Seller with any bid that would pay Seller less than the Minimum Price. If investors bid more, Seller's price increases accordingly, as shown in Section 4.
+
+3. NO FEE TO SELLER. Seller pays OfferLup no commission, marketing fee, or other charge for the Services. OfferLup is compensated solely by the buyer, through a separate agreement between OfferLup and the buyer. Seller consents to OfferLup receiving that compensation from the buyer.
+
+4. SELLER'S PRICE. Every investor bid is an all-in amount that includes OfferLup's buyer-paid fee of six percent (6%) of Seller's price. Seller's price is the winning bid divided by 1.06, rounded to the nearest dollar, and never less than the Minimum Price. For example, a winning bid of $360,000 pays Seller $339,623.
+
+5. PURCHASE CONTRACT. When the auction closes, OfferLup will introduce Seller to the winning buyer once the buyer has deposited OfferLup's fee into escrow. Seller agrees to sign a purchase and sale agreement with that buyer at Seller's price, on customary as-is terms, and to cooperate in good faith toward closing.
+
+6. MARKETING PERIOD. OfferLup has the exclusive right to market the Property to investors through ${f(t.termEndDate, "[MARKETING PERIOD END DATE]")} (the "Marketing Period"). During the Marketing Period, Seller shall not sell, list, or contract to sell the Property to any investor other than through OfferLup. If no qualifying bid is received by the end of the Marketing Period, this Agreement ends and neither party owes the other anything.
+
+7. NON-CIRCUMVENTION. For twelve (12) months after the Effective Date, Seller shall not sell the Property to any buyer introduced by OfferLup other than through OfferLup.
+
+8. SELLER'S REPRESENTATIONS. Seller represents that Seller owns the Property or has authority to sell it, that the information Seller provided about the Property is accurate to the best of Seller's knowledge, and that Seller will disclose any known material defects as required by law.
+
+9. ENTIRE AGREEMENT. This Agreement is the entire agreement between OfferLup and Seller regarding the Services and may be amended only in a writing signed by both parties.
+
+10. GOVERNING LAW. This Agreement shall be governed by the laws of the state in which the Property is located.
+
+${f(t.additionalTerms, "")}
+
+By signing below, each party acknowledges they have read, understood, and agree to be bound by the terms of this Seller Marketing Agreement.`;
+}
+
+function buyerFeeAgreementTemplate(t: TemplateFields) {
+  return `BUYER FEE AND ESCROW AGREEMENT
+
+Effective Date: ${f(t.effectiveDate, "[EFFECTIVE DATE]")}
+
+Company: ${f(t.partyAName, "OfferLup")} ("OfferLup")
+Buyer: ${f(t.partyBName, "[BUYER NAME]")} ("Buyer")
+Property: ${f(t.propertyAddress, "[PROPERTY ADDRESS]")}
+
+1. SERVICES. OfferLup marketed the Property on behalf of its seller under a separate marketing agreement and introduced Buyer to the Property through a competitive bidding process, in which Buyer submitted the winning bid. Buyer acknowledges that OfferLup is the procuring cause of Buyer's opportunity to purchase the Property, and that OfferLup is compensated for the transaction by Buyer, not by the seller.
+
+2. WINNING BID. Buyer's winning bid of ${f(t.totalPrice, "[WINNING BID]")} is an all-in amount made up of (a) the purchase price of ${f(t.purchasePrice, "[PURCHASE PRICE]")} payable to the seller of the Property under a separate purchase agreement, and (b) OfferLup's fee described below. No other fee is owed to OfferLup for this Property.
+
+3. OFFERLUP'S FEE. In consideration of the services above, Buyer shall pay OfferLup a fee equal to six percent (6%) of the purchase price, being ${f(t.marketingFee, "[FEE AMOUNT]")} (the "Marketing Fee"). The Marketing Fee is paid by Buyer, is in addition to the purchase price, and is not deducted from the seller's proceeds.
+
+4. ESCROW DEPOSIT REQUIRED FOR ACCESS. Within two (2) business days after the Effective Date, Buyer shall deposit the full Marketing Fee by wire or other certified funds into escrow held by OfferLup or the escrow or title agent OfferLup designates (the "Escrow Deposit"). OfferLup will introduce Buyer to the seller and provide the purchase contract for the Property only after it receives the Escrow Deposit. If the Escrow Deposit is not received on time, OfferLup may award the Property to another bidder.
+
+5. REFUNDABLE DEPOSIT; RELEASE OF ESCROW. The Escrow Deposit is refundable. It shall be released to OfferLup as its earned Marketing Fee upon the closing of Buyer's purchase of the Property, which shall occur on or before ${f(t.closingDate, "[CLOSING DATE]")} unless extended in writing. If the purchase does not close, the Escrow Deposit shall be refunded to Buyer in full within ten (10) business days after the purchase contract is terminated, subject to Section 6.
+
+6. NON-CIRCUMVENTION. For twelve (12) months after the Effective Date, Buyer shall not, directly or through any affiliate, purchase or contract to purchase the Property other than through OfferLup. If Buyer does, the Marketing Fee is fully earned and immediately payable to OfferLup.
+
+7. BUYER'S DUE DILIGENCE. OfferLup makes no representation or warranty about the Property's condition, value, title, or suitability. Buyer relies solely on its own inspection and due diligence, and OfferLup is not acting as Buyer's attorney, lender, or financial advisor.
+
+8. ENTIRE AGREEMENT. This Agreement is the entire agreement between OfferLup and Buyer regarding the Marketing Fee and supersedes all prior understandings on that subject. It may be amended only in a writing signed by both parties.
+
+9. GOVERNING LAW. This Agreement shall be governed by the laws of the state in which the Property is located.
+
+${f(t.additionalTerms, "")}
+
+By signing below, each party acknowledges they have read, understood, and agree to be bound by the terms of this Buyer Fee and Escrow Agreement.`;
 }
 
 function assignmentContractTemplate(t: TemplateFields) {
@@ -153,6 +231,10 @@ export function renderTemplate(type: DocumentType, fields: TemplateFields): stri
   switch (type) {
     case "PURCHASE_AGREEMENT":
       return purchaseAgreementTemplate(fields);
+    case "MARKETING_AGREEMENT":
+      return sellerMarketingAgreementTemplate(fields);
+    case "BUYER_FEE_AGREEMENT":
+      return buyerFeeAgreementTemplate(fields);
     case "ASSIGNMENT_CONTRACT":
       return assignmentContractTemplate(fields);
     case "JV_AGREEMENT":

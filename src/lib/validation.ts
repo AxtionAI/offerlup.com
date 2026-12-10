@@ -350,7 +350,7 @@ export const documentSignerInputSchema = z.object({
 });
 
 export const documentCreateSchema = z.object({
-  type: z.enum(["PURCHASE_AGREEMENT", "ASSIGNMENT_CONTRACT", "JV_AGREEMENT", "NOVATION_AGREEMENT", "OTHER"]),
+  type: z.enum(["PURCHASE_AGREEMENT", "ASSIGNMENT_CONTRACT", "MARKETING_AGREEMENT", "BUYER_FEE_AGREEMENT", "JV_AGREEMENT", "NOVATION_AGREEMENT", "OTHER"]),
   title: z.string().trim().min(2, "Enter a title"),
   content: z.string().trim().min(10, "The document body can't be empty"),
   propertyId: z.string().trim().optional().or(z.literal("")),

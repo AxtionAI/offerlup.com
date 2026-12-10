@@ -6,7 +6,7 @@ import { StatusPill } from "@/components/StatusPill";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { PropertyEnrichmentPanel, type PropertyEnrichmentData } from "@/components/PropertyEnrichmentPanel";
-import { estimateRehabCost } from "@/lib/offer";
+import { estimateRehabCost, investorStartingPrice } from "@/lib/offer";
 
 function money(n: number | null | undefined) {
   if (n === null || n === undefined) return "—";
@@ -303,7 +303,7 @@ export default function AdminPropertyPage({ params }: { params: Promise<{ id: st
           {property.status === "OFFER_READY" && (
             <div className="rounded-2xl border border-ink-100 bg-white p-6">
               <h2 className="font-bold text-ink-900">Start Investor Auction</h2>
-              <p className="mt-1 text-sm text-ink-500">Guaranteed offer: <strong>{money(property.offerPrice)}</strong> (fixed for the seller)</p>
+              <p className="mt-1 text-sm text-ink-500">Guaranteed offer: <strong>{money(property.offerPrice)}</strong> (the seller&apos;s minimum; bidding opens at {money(investorStartingPrice(property.offerPrice ?? 0))}, offer + 6%)</p>
               <p className="text-sm text-ink-500">
                 Seller&apos;s asking price: <strong>{money(property.askingPrice)}</strong>
                 {property.askingPrice == null && " (not provided)"}
@@ -325,7 +325,7 @@ export default function AdminPropertyPage({ params }: { params: Promise<{ id: st
                     value={startingBidOverride}
                     onChange={(e) => setStartingBidOverride(e.target.value)}
                     type="number"
-                    placeholder={String(Math.round((property.offerPrice ?? 0) * 1.05))}
+                    placeholder={String(investorStartingPrice(property.offerPrice ?? 0))}
                     className="w-full rounded-lg border border-ink-200 px-3 py-2 text-sm"
                   />
                 </label>
@@ -377,20 +377,40 @@ export default function AdminPropertyPage({ params }: { params: Promise<{ id: st
           <div className="rounded-2xl border border-cash-100 bg-cash-50 p-6">
             <p className="text-sm font-semibold text-cash-700">Guaranteed Offer</p>
             <p className="mt-1 text-2xl font-extrabold text-ink-900">{money(property.offerPrice)}</p>
+            {property.offerPrice && (
+              <>
+                <p className="mt-2 text-xs text-ink-500">
+                  The seller&apos;s minimum. OfferLup markets the home under a marketing agreement with the seller and is
+                  paid by the buyer, never the seller.
+                </p>
+                <Link
+                  href={`/admin/documents/new?propertyId=${property.id}&type=MARKETING_AGREEMENT`}
+                  className="mt-4 block rounded-xl bg-cash-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-cash-700"
+                >
+                  Create Seller Marketing Agreement
+                </Link>
+              </>
+            )}
           </div>
           {property.winningBidAmount && (
             <div className="rounded-2xl border border-violet-100 bg-violet-50 p-6">
               <p className="text-sm font-semibold text-violet-700">Winning Bid</p>
               <p className="mt-1 text-2xl font-extrabold text-ink-900">{money(property.winningBidAmount)}</p>
-              <p className="mt-2 text-xs text-ink-500">Platform fee (6%): {money(property.platformFeeAmount)}</p>
+              <p className="mt-2 text-xs text-ink-500">
+                Seller payout: {money(property.winningBidAmount - (property.platformFeeAmount ?? 0))}
+              </p>
+              <p className="mt-1 text-xs text-ink-500">
+                Buyer&apos;s 6% escrow deposit (OfferLup fee, refundable; required before seller intro and contract):{" "}
+                {money(property.platformFeeAmount)}
+              </p>
               {property.awardedInvestor && (
                 <p className="mt-1 text-xs text-ink-500">Awarded to {property.awardedInvestor.fullName}</p>
               )}
               <Link
-                href={`/admin/documents/new?propertyId=${property.id}&type=ASSIGNMENT_CONTRACT`}
+                href={`/admin/documents/new?propertyId=${property.id}&type=BUYER_FEE_AGREEMENT`}
                 className="mt-4 block rounded-xl bg-violet-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-violet-700"
               >
-                Create Assignment Contract
+                Create Buyer Fee &amp; Escrow Agreement
               </Link>
             </div>
           )}

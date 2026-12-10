@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -9,6 +9,7 @@ import { estimateOfferRange, formatCurrency } from "@/lib/offer";
 import { WizardStepper } from "@/components/WizardStepper";
 import { ConditionPicker } from "@/components/ConditionPicker";
 import { AddressAutocomplete } from "@/components/AddressAutocomplete";
+import { takePrefillAddress } from "@/lib/addressPrefill";
 
 type FormState = {
   addressLine1: string;
@@ -151,6 +152,18 @@ export default function SellPage() {
       setLookupValue(null);
     }
   }
+
+  // Pick up the address the seller entered on the homepage, already corrected to a real
+  // address, and look up the property right away.
+  const [prefilled, setPrefilled] = useState(false);
+  useEffect(() => {
+    const addr = takePrefillAddress();
+    if (!addr) return;
+    setForm((f) => ({ ...f, ...addr }));
+    setPrefilled(true);
+    runLookup(addr.addressLine1, addr.city, addr.state, addr.zip);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const toggleChallenge = (v: string) =>
     setForm((f) => ({
@@ -295,6 +308,11 @@ export default function SellPage() {
             <section>
               <h1 className="text-2xl font-extrabold text-ink-900">Start with the property.</h1>
               <p className="mt-1 text-sm text-ink-500">The more we understand, the more useful your estimate will be.</p>
+              {prefilled && (
+                <p className="mt-3 rounded-lg bg-cash-50 px-3.5 py-2.5 text-sm text-cash-700">
+                  We found your address and filled it in below. Double-check it, then continue.
+                </p>
+              )}
               <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Street Address" className="sm:col-span-2">
                   <AddressAutocomplete

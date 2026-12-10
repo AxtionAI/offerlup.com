@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { bidSchema } from "@/lib/validation";
 import { settleAuctionIfNeeded } from "@/lib/auction";
+import { investorStartingPrice, splitWinningBid } from "@/lib/offer";
 import { createNotification, dispatchExternalChannels, type NotifyInput } from "@/lib/notify";
 
 export async function POST(req: NextRequest) {
@@ -43,9 +44,12 @@ export async function POST(req: NextRequest) {
   }
 
   const currentTop = property.bids[0];
-  const minRequired = currentTop
-    ? currentTop.amount + property.minBidIncrement
-    : property.startingBid ?? 0;
+  // Every bid must cover the seller's guaranteed offer plus OfferLup's full 6% marketing fee,
+  // even on auctions opened before the fee was built into the starting bid.
+  const minRequired = Math.max(
+    currentTop ? currentTop.amount + property.minBidIncrement : property.startingBid ?? 0,
+    investorStartingPrice(property.offerPrice ?? 0)
+  );
 
   if (amount < minRequired) {
     return NextResponse.json(
@@ -54,6 +58,8 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  // Sellers see their own payout (the bid minus OfferLup's 6%), not the investor's all-in bid.
+  const { sellerPayout } = splitWinningBid(amount, property.offerPrice);
   const notifyInputs: NotifyInput[] = [];
 
   const bid = await prisma.$transaction(async (tx) => {
@@ -88,10 +94,10 @@ export async function POST(req: NextRequest) {
       userId: property.sellerId,
       category: "BID",
       title: "New bid on your property",
-      body: `An investor bid $${amount.toLocaleString()} on ${property.addressLine1}.`,
+      body: `A new investor bid on ${property.addressLine1} puts your payout at $${sellerPayout.toLocaleString()}.`,
       link: `/seller/properties/${propertyId}`,
-      smsBody: `OfferLup: New $${amount.toLocaleString()} bid on ${property.addressLine1}.`,
-      whatsapp: { template: "offerlup_new_bid", params: [property.addressLine1, amount.toLocaleString()] },
+      smsBody: `OfferLup: New bid on ${property.addressLine1}. Your payout is now $${sellerPayout.toLocaleString()}.`,
+      whatsapp: { template: "offerlup_new_bid", params: [property.addressLine1, sellerPayout.toLocaleString()] },
     };
     await createNotification(tx, sellerInput);
     notifyInputs.push(sellerInput);

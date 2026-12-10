@@ -18,6 +18,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prop
       zip: true,
       offerPrice: true,
       platformFeeAmount: true,
+      winningBidAmount: true,
       sellerId: true,
       awardedInvestorId: true,
       seller: { select: { fullName: true, email: true, phone: true } },

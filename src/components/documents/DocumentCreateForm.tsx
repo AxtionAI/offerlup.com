@@ -33,20 +33,43 @@ export function DocumentCreateForm({ basePath }: { basePath: string }) {
       .then((data) => {
         if (!data?.property) return;
         const p = data.property;
+        // After an auction, the seller is paid the winning bid minus OfferLup's 6% fee,
+        // so that becomes the purchase price; before it, the guaranteed offer is.
+        const purchasePrice =
+          p.winningBidAmount != null && p.platformFeeAmount != null
+            ? p.winningBidAmount - p.platformFeeAmount
+            : p.offerPrice;
+        // OfferLup signs its own agreements: the seller marketing agreement (OfferLup + seller)
+        // and the buyer fee & escrow agreement (OfferLup + winning buyer).
+        const isSellerMarketing = initialType === "MARKETING_AGREEMENT";
+        const isBuyerFee = initialType === "BUYER_FEE_AGREEMENT";
+        const offerLupSigns = isSellerMarketing || isBuyerFee;
+        const usd = (n: number | null | undefined) => (n ? `$${n.toLocaleString()}` : undefined);
         const nextFields: TemplateFields = {
           propertyAddress: `${p.addressLine1}, ${p.city}, ${p.state} ${p.zip}`,
-          partyAName: p.seller?.fullName,
-          partyBName: p.awardedInvestor?.fullName,
-          purchasePrice: p.offerPrice ? `$${p.offerPrice.toLocaleString()}` : undefined,
-          assignmentFee: p.platformFeeAmount ? `$${p.platformFeeAmount.toLocaleString()}` : undefined,
+          partyAName: offerLupSigns ? "OfferLup" : p.seller?.fullName,
+          partyBName: isSellerMarketing ? p.seller?.fullName : p.awardedInvestor?.fullName,
+          purchasePrice: usd(purchasePrice),
+          minimumPrice: usd(p.offerPrice),
+          totalPrice: usd(p.winningBidAmount),
+          assignmentFee: usd(p.platformFeeAmount),
+          marketingFee: usd(p.platformFeeAmount),
         };
         setFields((f) => ({ ...f, ...nextFields }));
         setContent(renderTemplate(initialType, nextFields));
         setTitle(defaultTitleFor(initialType, nextFields));
         setSigners((rows) => {
           const next = [...rows];
-          if (p.seller) next[0] = { name: p.seller.fullName, email: p.seller.email, role: "SELLER", phone: p.seller.phone ?? "" };
-          if (p.awardedInvestor) next[1] = { name: p.awardedInvestor.fullName, email: p.awardedInvestor.email, role: "BUYER", phone: "" };
+          const sellerRow = p.seller
+            ? { name: p.seller.fullName, email: p.seller.email, role: "SELLER" as const, phone: p.seller.phone ?? "" }
+            : null;
+          const buyerRow = p.awardedInvestor
+            ? { name: p.awardedInvestor.fullName, email: p.awardedInvestor.email, role: "BUYER" as const, phone: "" }
+            : null;
+          if (offerLupSigns) next[0] = { name: "OfferLup", email: "", role: "ADMIN", phone: "" };
+          else if (sellerRow) next[0] = sellerRow;
+          const second = isSellerMarketing ? sellerRow : buyerRow;
+          if (second) next[1] = second;
           return next;
         });
       })
@@ -67,6 +90,10 @@ export function DocumentCreateForm({ basePath }: { basePath: string }) {
     switch (type) {
       case "PURCHASE_AGREEMENT":
         return ["purchasePrice", "earnestMoney", "closingDate"] as const;
+      case "MARKETING_AGREEMENT":
+        return ["minimumPrice", "termEndDate"] as const;
+      case "BUYER_FEE_AGREEMENT":
+        return ["totalPrice", "purchasePrice", "marketingFee", "closingDate"] as const;
       case "ASSIGNMENT_CONTRACT":
         return ["purchasePrice", "assignmentFee", "closingDate"] as const;
       case "NOVATION_AGREEMENT":
@@ -170,8 +197,28 @@ export function DocumentCreateForm({ basePath }: { basePath: string }) {
             </label>
 
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {showFields.includes("minimumPrice" as never) && (
+                <Field label="Guaranteed minimum price" value={fields.minimumPrice} onChange={(v) => setFields((f) => ({ ...f, minimumPrice: v }))} />
+              )}
+              {showFields.includes("termEndDate" as never) && (
+                <Field label="Marketing period ends" value={fields.termEndDate} onChange={(v) => setFields((f) => ({ ...f, termEndDate: v }))} />
+              )}
+              {showFields.includes("totalPrice" as never) && (
+                <Field label="Winning bid (all-in)" value={fields.totalPrice} onChange={(v) => setFields((f) => ({ ...f, totalPrice: v }))} />
+              )}
               {showFields.includes("purchasePrice" as never) && (
-                <Field label="Purchase price" value={fields.purchasePrice} onChange={(v) => setFields((f) => ({ ...f, purchasePrice: v }))} />
+                <Field
+                  label={type === "BUYER_FEE_AGREEMENT" ? "Purchase price (to seller)" : "Purchase price"}
+                  value={fields.purchasePrice}
+                  onChange={(v) => setFields((f) => ({ ...f, purchasePrice: v }))}
+                />
+              )}
+              {showFields.includes("marketingFee" as never) && (
+                <Field
+                  label="6% buyer fee (escrow deposit)"
+                  value={fields.marketingFee}
+                  onChange={(v) => setFields((f) => ({ ...f, marketingFee: v }))}
+                />
               )}
               {showFields.includes("earnestMoney" as never) && (
                 <Field label="Earnest money" value={fields.earnestMoney} onChange={(v) => setFields((f) => ({ ...f, earnestMoney: v }))} />

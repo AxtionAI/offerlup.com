@@ -64,7 +64,10 @@ export default function AuctionRoomPage({ params }: { params: Promise<{ id: stri
   }, [id]);
 
   const topBid = property?.bids[0];
-  const minNext = topBid ? topBid.amount + (property?.minBidIncrement ?? 500) : property?.startingBid ?? 0;
+  const minNext = Math.max(
+    topBid ? topBid.amount + (property?.minBidIncrement ?? 500) : 0,
+    property?.startingBid ?? 0
+  );
 
   async function placeBid() {
     setError(null);
@@ -206,7 +209,10 @@ export default function AuctionRoomPage({ params }: { params: Promise<{ id: stri
                     {submitting ? "Placing bid…" : "Place Bid"}
                   </button>
                   <p className="mt-3 text-xs text-ink-400">
-                    A 6% platform fee applies to your winning bid only, charged at closing.
+                    Bids are all-in: OfferLup&apos;s 6% marketing fee is already included, so nothing is added on
+                    top. If you win, you sign OfferLup&apos;s buyer fee agreement and deposit the 6% into our escrow
+                    to get the seller contract. It&apos;s refundable if the deal doesn&apos;t close; the rest goes to
+                    the seller at closing.
                   </p>
                 </>
               )}

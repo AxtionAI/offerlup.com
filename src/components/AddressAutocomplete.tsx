@@ -23,12 +23,16 @@ export function AddressAutocomplete({
   onAddressSelect,
   placeholder,
   className,
+  id,
+  name,
 }: {
   value: string;
   onChange: (value: string) => void;
   onAddressSelect: (address: ParsedAddress) => void;
   placeholder?: string;
   className: string;
+  id?: string;
+  name?: string;
 }) {
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
@@ -116,6 +120,8 @@ export function AddressAutocomplete({
   return (
     <div className="relative" ref={containerRef}>
       <input
+        id={id}
+        name={name}
         className={className}
         value={value}
         placeholder={placeholder}
